@@ -1,5 +1,5 @@
-import { Head, Link } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { Head } from "@inertiajs/react";
+import { useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "../Layouts/Site/Navbar";
