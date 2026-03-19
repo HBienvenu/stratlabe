@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 import { useEffect } from "react";
 
-export function useSmoothScroll() {
+export default function useSmoothScroll() {
     useEffect(() => {
         import("gsap/ScrollToPlugin").then(({ ScrollToPlugin }) => {
             gsap.registerPlugin(ScrollToPlugin);
