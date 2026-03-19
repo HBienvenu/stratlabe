@@ -1,4 +1,4 @@
-import { useSmoothScroll } from "../../hooks/Site/useSmoothScroll";
+import { useSmoothScroll } from "../../Hooks/Site/useSmoothScroll";
 
 const NAV_LINKS = [
     { label: "Accueil", href: "#accueil" },

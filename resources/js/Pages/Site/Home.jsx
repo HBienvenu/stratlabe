@@ -2,6 +2,7 @@ import { Head, Link } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Services from "../Site/Components/Services";
 import Stats from "../Site/Components/Stats";
 import HowItWorks from "../Site/Components/HowItWorks";
 import About from "../Site/Components/About";
@@ -730,155 +731,6 @@ function Hero() {
     );
 }
 
-// ─── SERVICES ─────────────────────────────────────────────────────────────────
-function Services() {
-    const services = [
-        {
-            icon: <IconCoins />,
-            title: "Octroi de prêts",
-            desc: "Bénéficiez de financements par unités adaptées à votre capacité de remboursement. Processus rapide et transparent.",
-            features: [
-                "Demande en ligne",
-                "Étude de dossier",
-                "Déblocage rapide",
-            ],
-            color: "#78BE20",
-        },
-        {
-            icon: <IconCalendar />,
-            title: "Collecte journalière",
-            desc: "Nos collecteurs se déplacent chaque jour pour recueillir vos remboursements, sans perturber votre activité.",
-            features: [
-                "Collecte à domicile",
-                "Reçu numérique",
-                "Suivi en temps réel",
-            ],
-            color: "#1A6644",
-        },
-        {
-            icon: <IconPiggy />,
-            title: "Système d'épargne",
-            desc: "Chaque remboursement effectué alimente automatiquement votre compte d'épargne personnel, sécurisé et accessible.",
-            features: [
-                "Épargne automatique",
-                "Solde consultable",
-                "Historique détaillé",
-            ],
-            color: "#3DAF7A",
-        },
-        {
-            icon: <IconTrendUp />,
-            title: "Suivi financier",
-            desc: "Consultez en temps réel l'état de votre prêt, vos remboursements effectués et votre progression.",
-            features: [
-                "Tableau de bord",
-                "Historique complet",
-                "Notifications",
-            ],
-            color: "#3DAF7A",
-        },
-        {
-            icon: <IconShield />,
-            title: "Sécurité & Transparence",
-            desc: "Toutes les opérations sont horodatées et traçables. Votre espace personnel garantit la confidentialité de vos données.",
-            features: [
-                "Données chiffrées",
-                "Logs d'accès",
-                "Double validation",
-            ],
-            color: "#2E9E6B",
-        },
-        {
-            icon: <IconUsers />,
-            title: "Accompagnement dédié",
-            desc: "Un collecteur attitré vous accompagne tout au long de votre parcours pour répondre à vos questions.",
-            features: [
-                "Conseils personnalisés",
-                "Support réactif",
-                "Suivi terrain",
-            ],
-            color: "#A8D428",
-        },
-    ];
-
-    return (
-        <section
-            id="services"
-            className="py-28 bg-[#F0F7F1] dark:bg-gray-900 transition-colors duration-300"
-        >
-            <div className="max-w-7xl mx-auto px-5 lg:px-10">
-                <div className="text-center mb-20" data-aos="fade-up">
-                    <span className="inline-block text-[#78BE20] text-xs font-bold tracking-[0.3em] uppercase mb-4">
-                        Ce que nous offrons
-                    </span>
-                    <h2
-                        className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white leading-tight"
-                        style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
-                        Nos services{" "}
-                        <span className="text-[#78BE20]">financiers</span>
-                    </h2>
-                    <p className="mt-5 text-[#0D3320]/55 dark:text-gray-400 text-lg max-w-xl mx-auto leading-relaxed">
-                        Une gamme complète de solutions pensées pour accompagner
-                        les petits commerçants dans leur développement
-                        économique.
-                    </p>
-                </div>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {services.map((s, i) => (
-                        <div
-                            key={i}
-                            data-aos="fade-up"
-                            data-aos-delay={i * 80}
-                            className="group bg-white dark:bg-gray-800 rounded-2xl p-7 border border-[#0D3320]/5 dark:border-gray-700 hover:shadow-[0_20px_60px_rgba(13,51,32,0.12)] dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.3)] hover:-translate-y-2 transition-all duration-400 cursor-default"
-                        >
-                            <div
-                                className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
-                                style={{
-                                    background: `${s.color}18`,
-                                    color: s.color,
-                                }}
-                            >
-                                {s.icon}
-                            </div>
-                            <h3
-                                className="text-[#0D3320] dark:text-white font-bold text-lg mb-3"
-                                style={{
-                                    fontFamily: "'Playfair Display', serif",
-                                }}
-                            >
-                                {s.title}
-                            </h3>
-                            <p className="text-[#0D3320]/55 dark:text-gray-400 text-sm leading-relaxed mb-5">
-                                {s.desc}
-                            </p>
-                            <ul className="flex flex-col gap-2">
-                                {s.features.map((f, j) => (
-                                    <li
-                                        key={j}
-                                        className="flex items-center gap-2.5 text-xs text-[#0D3320]/70 dark:text-gray-400 font-medium"
-                                    >
-                                        <span
-                                            className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                                            style={{
-                                                background: `${s.color}20`,
-                                                color: s.color,
-                                            }}
-                                        >
-                                            <IconCheck />
-                                        </span>
-                                        {f}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
 export default function Home() {
     const [dark, setDark] = useDarkMode();
 
@@ -903,7 +755,7 @@ export default function Home() {
 
     return (
         <>
-            <Head title="Accueil — MicroFinance" />
+            <Head title="Home — MicroFinance" />
             <div className="overflow-x-hidden">
                 <Navbar dark={dark} setDark={setDark} />
                 <Hero />
