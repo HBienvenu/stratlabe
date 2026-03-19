@@ -31,7 +31,7 @@ export default function HowItWorks() {
     return (
         <section
             id="fonctionnement"
-            className="py-28 bg-white dark:bg-gray-800 transition-colors duration-300"
+            className="py-22 bg-white dark:bg-gray-800 transition-colors duration-300"
         >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 {/* Header */}

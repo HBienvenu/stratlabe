@@ -1,14 +1,41 @@
+import { useEffect } from "react";
+import { animate } from "animejs";
+
 const CONTACT_ITEMS = [
-    { icon: "📍", label: "Adresse", value: "Cotonou, Bénin" },
-    { icon: "📞", label: "Téléphone", value: "+229 00 00 00 00" },
-    { icon: "✉️", label: "Email", value: "contact@microfinance.bj" },
+    { icon: "📍", label: "Adresse", value: "Abomey-Calavi, Bénin" },
+    { icon: "📞", label: "Téléphone", value: "+229 01 96 36 27 71" },
+    { icon: "✉️", label: "Email", value: "cabinet@stratlabe.com" },
 ];
 
 export default function Contact() {
+    useEffect(() => {
+        const cards = document.querySelectorAll(".contact-card");
+
+        cards.forEach((card) => {
+            card.addEventListener("mouseenter", () => {
+                animate(card, {
+                    scale: 1.05,
+                    boxShadow: "0 4px 16px rgba(120,190,32,0.07)",
+                    duration: 200,
+                    ease: "easeOutCubic",
+                });
+            });
+
+            card.addEventListener("mouseleave", () => {
+                animate(card, {
+                    scale: 1,
+                    boxShadow: "0 0px 0px rgba(0,0,0,0)",
+                    duration: 200,
+                    ease: "easeOutElastic(1, 0.6)",
+                });
+            });
+        });
+    }, []);
+
     return (
         <section
             id="contact"
-            className="py-24 bg-white dark:bg-gray-800 transition-colors duration-300"
+            className="py-16 bg-white dark:bg-gray-800 transition-colors duration-300"
         >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 {/* Header */}
@@ -17,7 +44,7 @@ export default function Contact() {
                         Contactez-nous
                     </span>
                     <h2
-                        className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white"
+                        className="text-3xl lg:text-4xl font-black text-[#0D3320] dark:text-white"
                         style={{ fontFamily: "'Playfair Display', serif" }}
                     >
                         Nous sommes à votre{" "}
@@ -32,7 +59,7 @@ export default function Contact() {
                             key={i}
                             data-aos="fade-up"
                             data-aos-delay={i * 100}
-                            className="bg-[#F0F7F1] dark:bg-gray-700 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow"
+                            className="contact-card bg-[#F0F7F1] dark:bg-gray-700 rounded-2xl p-8 text-center cursor-default"
                         >
                             <div className="text-4xl mb-4">{c.icon}</div>
                             <p className="text-[#78BE20] text-xs font-bold tracking-widest uppercase mb-2">

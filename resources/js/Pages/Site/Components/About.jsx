@@ -40,7 +40,7 @@ export default function AboutSection() {
     return (
         <section
             id="apropos"
-            className="py-28 bg-[#F0F7F1] dark:bg-gray-900 transition-colors duration-300"
+            className="py-20 bg-[#F0F7F1] dark:bg-gray-900 transition-colors duration-300"
         >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -51,7 +51,7 @@ export default function AboutSection() {
                         </span>
 
                         <h2
-                            className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white leading-tight mb-6"
+                            className="text-3xl lg:text-4xl font-black text-[#0D3320] dark:text-white leading-tight mb-6"
                             style={{
                                 fontFamily: "'Playfair Display', serif",
                             }}

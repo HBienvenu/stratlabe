@@ -3,7 +3,7 @@ import IconArrow from "../Components/Ux/IconArrow";
 
 export default function CTA() {
     return (
-        <section className="py-24 bg-[#0D3320] dark:bg-gray-950 relative overflow-hidden transition-colors duration-300">
+        <section className="py-22 bg-[#0D3320] dark:bg-gray-950 relative overflow-hidden transition-colors duration-300">
             {/* Background blobs */}
             <div className="absolute inset-0 pointer-events-none">
                 <div
@@ -28,7 +28,7 @@ export default function CTA() {
                         Rejoignez-nous
                     </span>
                     <h2
-                        className="text-4xl lg:text-5xl font-black text-white leading-tight mb-6"
+                        className="text-3xl lg:text-4xl font-black text-white leading-tight mb-6"
                         style={{ fontFamily: "'Playfair Display', serif" }}
                     >
                         Prêt à financer votre{" "}
@@ -45,7 +45,7 @@ export default function CTA() {
                     <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
                         <Link
                             href="/adhesion"
-                            className="group flex items-center justify-center gap-3 bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] font-bold px-8 py-4 rounded-xl text-sm hover:shadow-[0_8px_30px_rgba(120,190,32,0.45)] transition-all duration-300 hover:-translate-y-0.5"
+                            className="group flex items-center justify-center gap-3 bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] font-bold px-8 py-3 rounded-xl text-sm hover:shadow-[0_8px_30px_rgba(120,190,32,0.45)] transition-all duration-300 hover:-translate-y-0.5"
                         >
                             Déposer ma demande d'adhésion
                             <span className="group-hover:translate-x-1 transition-transform">
@@ -54,7 +54,7 @@ export default function CTA() {
                         </Link>
                         <Link
                             href="/login"
-                            className="flex items-center justify-center gap-3 border border-white/20 text-white font-medium px-8 py-4 rounded-xl text-sm hover:border-[#78BE20]/50 hover:bg-white/5 transition-all duration-300"
+                            className="flex items-center justify-center gap-3 border border-white/20 text-white font-medium px-8 py-3 rounded-xl text-sm hover:border-[#78BE20]/50 hover:bg-white/5 transition-all duration-300"
                         >
                             J'ai déjà un compte
                         </Link>

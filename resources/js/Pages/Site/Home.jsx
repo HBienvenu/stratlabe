@@ -63,7 +63,7 @@ export default function Home() {
 
     return (
         <>
-            <Head title="Home — MicroFinance" />
+            <Head title="Home - MicroFinance" />
             <div className="overflow-x-hidden">
                 <Navbar dark={dark} setDark={setDark} />
                 <Hero />
