@@ -2,10 +2,50 @@ import { Head, Link } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Contact from "../Site/Components/Contact";
+import Footer from "../Layouts/Site/Footer";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// ─── DARK MODE HOOK ───────────────────────────────────────────────────────────
+function useDarkMode() {
+    const [dark, setDark] = useState(() => {
+        if (typeof window === "undefined") return false;
+        const stored = localStorage.getItem("theme");
+        if (stored) return stored === "dark";
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    });
+
+    useEffect(() => {
+        const root = document.documentElement;
+        if (dark) {
+            root.classList.add("dark");
+            localStorage.setItem("theme", "dark");
+        } else {
+            root.classList.remove("dark");
+            localStorage.setItem("theme", "light");
+        }
+    }, [dark]);
+
+    return [dark, setDark];
+}
+
+// ─── SMOOTH ANCHOR SCROLL ─────────────────────────────────────────────────────
+function useSmoothScroll() {
+    const scrollTo = (href) => {
+        const target = document.querySelector(href);
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - 80;
+        gsap.to(window, {
+            scrollTo: { y: top, autoKill: false },
+            duration: 1.1,
+            ease: "power4.inOut",
+        });
+    };
+    return scrollTo;
+}
 
 // ─── ICONS ────────────────────────────────────────────────────────────────────
 const IconCoins = () => (
@@ -134,17 +174,127 @@ const IconCheck = () => (
         <polyline points="20 6 9 17 4 12" />
     </svg>
 );
+const IconSun = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="w-5 h-5"
+    >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+);
+const IconMoon = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="w-5 h-5"
+    >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+);
+
+// ─── DARK MODE TOGGLE BUTTON ──────────────────────────────────────────────────
+function DarkToggle({ dark, setDark, scrolled }) {
+    return (
+        <button
+            onClick={() => setDark(!dark)}
+            aria-label="Basculer le mode sombre"
+            className={`relative w-12 h-6 rounded-full transition-all duration-300 focus:outline-none flex-shrink-0
+                ${dark ? "bg-[#78BE20]" : scrolled ? "bg-[#0D3320]/15" : "bg-white/20"}`}
+        >
+            <span
+                className={`absolute top-1 w-4 h-4 rounded-full transition-all duration-300 flex items-center justify-center
+                ${dark ? "left-7 bg-white text-[#0D3320]" : "left-1 bg-white text-[#0D3320]"}`}
+            >
+                <span className="w-3 h-3 flex items-center justify-center">
+                    {dark ? (
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            className="w-3 h-3"
+                        >
+                            <circle cx="12" cy="12" r="5" />
+                            <line x1="12" y1="1" x2="12" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="23" />
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                            <line x1="1" y1="12" x2="3" y2="12" />
+                            <line x1="21" y1="12" x2="23" y2="12" />
+                        </svg>
+                    ) : (
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            className="w-3 h-3"
+                        >
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    )}
+                </span>
+            </span>
+        </button>
+    );
+}
 
 // ─── NAVBAR ───────────────────────────────────────────────────────────────────
-function Navbar() {
+function Navbar({ dark, setDark }) {
     const [scrolled, setScrolled] = useState(false);
     const [open, setOpen] = useState(false);
+    const [active, setActive] = useState("#accueil");
+    const scrollTo = useSmoothScroll();
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
         window.addEventListener("scroll", onScroll);
-        return () => window.removeEventListener("scroll", onScroll);
+
+        const sections = [
+            "#accueil",
+            "#services",
+            "#fonctionnement",
+            "#apropos",
+            "#contact",
+        ];
+        const observers = sections.map((id) => {
+            const el = document.querySelector(id);
+            if (!el) return null;
+            const obs = new IntersectionObserver(
+                ([entry]) => {
+                    if (entry.isIntersecting) setActive(id);
+                },
+                { rootMargin: "-40% 0px -55% 0px" },
+            );
+            obs.observe(el);
+            return obs;
+        });
+
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            observers.forEach((o) => o && o.disconnect());
+        };
     }, []);
+
+    const handleAnchor = (e, href) => {
+        e.preventDefault();
+        setActive(href);
+        setOpen(false);
+        scrollTo(href);
+    };
 
     const links = [
         { label: "Accueil", href: "#accueil" },
@@ -156,35 +306,43 @@ function Navbar() {
 
     return (
         <nav
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-                scrolled
-                    ? "bg-white/95 backdrop-blur-md shadow-[0_2px_30px_rgba(0,0,0,0.08)]"
-                    : "bg-transparent"
-            }`}
+            style={{
+                willChange: "transform",
+                WebkitTransform: "translateZ(0)",
+                transform: "translateZ(0)",
+            }}
+            className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500
+                ${
+                    scrolled
+                        ? "bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-[0_2px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_30px_rgba(0,0,0,0.4)]"
+                        : "bg-transparent"
+                }`}
         >
-            <div className="max-w-7xl mx-auto px-5 lg:px-10 flex items-center justify-between h-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-10 flex items-center justify-between h-16 lg:h-20 min-w-0">
                 {/* Logo */}
-                <Link href="/" className="flex items-center group">
+                <a
+                    href="#accueil"
+                    onClick={(e) => handleAnchor(e, "#accueil")}
+                    className="flex items-center gap-1.5 shrink-0 min-w-0"
+                >
                     <img
                         src="/images/logo.png"
-                        alt=""
-                        width={100}
-                        height={100}
+                        alt="Logo"
+                        className="w-8 h-8 sm:w-12 sm:h-12 lg:w-[60px] lg:h-[60px] object-contain flex-shrink-0"
                     />
-                    <div className="leading-tight">
+                    <div className="leading-tight min-w-0">
                         <p
-                            className={`font-black text-base tracking-wide ${
-                                scrolled ? "text-black" : "text-white"
-                            }`}
+                            className={`font-black text-xs sm:text-sm lg:text-base tracking-wide transition-colors truncate
+                            ${scrolled ? "text-gray-900 dark:text-white" : "text-white"}`}
                             style={{ fontFamily: "'Playfair Display', serif" }}
                         >
                             MicroFinance
                         </p>
-                        <p className="text-[#78BE20] text-[10px] tracking-[0.2em] uppercase font-medium">
+                        <p className="text-[#78BE20] text-[7px] sm:text-[9px] lg:text-[10px] tracking-[0.15em] uppercase font-medium truncate">
                             Votre partenaire
                         </p>
                     </div>
-                </Link>
+                </a>
 
                 {/* Desktop links */}
                 <ul className="hidden lg:flex items-center gap-8">
@@ -192,19 +350,40 @@ function Navbar() {
                         <li key={l.label}>
                             <a
                                 href={l.href}
-                                className={`text-sm font-medium tracking-wide transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#78BE20] after:transition-all after:duration-300 hover:after:w-full ${scrolled ? "text-[#0D3320]/70 hover:text-[#78BE20]" : "text-white/70 hover:text-[#78BE20]"}`}
+                                onClick={(e) => handleAnchor(e, l.href)}
+                                className={`relative text-sm font-medium tracking-wide transition-colors duration-300 group
+                                    ${
+                                        active === l.href
+                                            ? "text-[#78BE20]"
+                                            : scrolled
+                                              ? "text-gray-600 dark:text-gray-300 hover:text-[#78BE20] dark:hover:text-[#78BE20]"
+                                              : "text-white/70 hover:text-[#78BE20]"
+                                    }`}
                             >
                                 {l.label}
+                                <span
+                                    className={`absolute -bottom-1 left-0 h-[2px] bg-[#78BE20] rounded-full transition-all duration-300
+                                    ${active === l.href ? "w-full" : "w-0 group-hover:w-full"}`}
+                                />
+                                {active === l.href && (
+                                    <span className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#78BE20]" />
+                                )}
                             </a>
                         </li>
                     ))}
                 </ul>
 
-                {/* CTA */}
+                {/* CTA + dark toggle */}
                 <div className="hidden lg:flex items-center gap-3">
+                    <DarkToggle
+                        dark={dark}
+                        setDark={setDark}
+                        scrolled={scrolled}
+                    />
                     <Link
                         href="/login"
-                        className={`text-sm font-medium px-4 py-2 transition-colors ${scrolled ? "text-[#0D3320]/70 hover:text-[#0D3320]" : "text-white/80 hover:text-white"}`}
+                        className={`text-sm font-medium px-4 py-2 transition-colors
+                            ${scrolled ? "text-gray-600 dark:text-gray-300 hover:text-[#0D3320] dark:hover:text-white" : "text-white/80 hover:text-white"}`}
                     >
                         Connexion
                     </Link>
@@ -216,42 +395,60 @@ function Navbar() {
                     </Link>
                 </div>
 
-                {/* Mobile toggle */}
-                <button
-                    onClick={() => setOpen(!open)}
-                    className="lg:hidden text-white p-2"
-                >
-                    {open ? <IconX /> : <IconMenu />}
-                </button>
+                {/* Mobile right side */}
+                <div className="flex lg:hidden items-center gap-2 flex-shrink-0">
+                    <DarkToggle
+                        dark={dark}
+                        setDark={setDark}
+                        scrolled={scrolled}
+                    />
+                    <button
+                        onClick={() => setOpen(!open)}
+                        className={`p-1.5 transition-colors rounded-lg ${scrolled ? "text-gray-900 dark:text-white" : "text-white"}`}
+                    >
+                        {open ? <IconX /> : <IconMenu />}
+                    </button>
+                </div>
             </div>
 
             {/* Mobile menu */}
             <div
-                className={`lg:hidden transition-all duration-400 overflow-hidden bg-[#0D3320]/98 backdrop-blur-md ${
-                    open ? "max-h-[500px] border-t border-white/10" : "max-h-0"
-                }`}
+                className={`lg:hidden overflow-hidden transition-all duration-500 ease-in-out
+                bg-white dark:bg-gray-900
+                ${open ? "max-h-[520px] border-t border-[#78BE20]/20 dark:border-[#78BE20]/10 shadow-xl" : "max-h-0"}`}
             >
-                <div className="px-5 py-6 flex flex-col gap-4">
-                    {links.map((l) => (
+                <div className="px-5 py-5 flex flex-col gap-1">
+                    {links.map((l, i) => (
                         <a
                             key={l.label}
                             href={l.href}
-                            onClick={() => setOpen(false)}
-                            className="text-white/70 hover:text-[#78BE20] text-base font-medium py-1 border-b border-white/5 transition-colors"
+                            onClick={(e) => handleAnchor(e, l.href)}
+                            className={`flex items-center gap-3 text-base font-medium py-3 px-4 rounded-xl transition-all duration-200
+                                ${
+                                    active === l.href
+                                        ? "bg-[#78BE20]/10 text-[#78BE20]"
+                                        : "text-gray-600 dark:text-gray-300 hover:bg-[#78BE20]/5 hover:text-[#78BE20]"
+                                }`}
+                            style={{
+                                transitionDelay: open ? `${i * 40}ms` : "0ms",
+                            }}
                         >
+                            {active === l.href && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#78BE20] flex-shrink-0" />
+                            )}
                             {l.label}
                         </a>
                     ))}
-                    <div className="flex flex-col gap-3 mt-2">
+                    <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
                         <Link
                             href="/login"
-                            className="text-center border border-white/20 text-white text-sm font-medium px-5 py-3 rounded-lg hover:border-[#78BE20]/50 transition-colors"
+                            className="text-center border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium px-5 py-3 rounded-xl hover:border-[#78BE20]/50 transition-colors"
                         >
                             Connexion
                         </Link>
                         <Link
                             href="/adhesion"
-                            className="text-center bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] text-sm font-bold px-5 py-3 rounded-lg"
+                            className="text-center bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] text-sm font-bold px-5 py-3 rounded-xl"
                         >
                             Demander un prêt
                         </Link>
@@ -270,10 +467,10 @@ function Hero() {
     const ctaRef = useRef(null);
     const badgeRef = useRef(null);
     const cardsRef = useRef(null);
+    const scrollTo = useSmoothScroll();
 
     useEffect(() => {
         const tl = gsap.timeline({ delay: 0.2 });
-
         tl.fromTo(
             badgeRef.current,
             { opacity: 0, y: 20 },
@@ -325,7 +522,6 @@ function Hero() {
                 "-=0.2",
             );
 
-        // Floating animation for hero cards
         gsap.to(".hero-float", {
             y: -8,
             duration: 2.5,
@@ -346,7 +542,6 @@ function Hero() {
                     "linear-gradient(135deg, #0A2B16 0%, #0D3320 40%, #0F3D24 70%, #11462A 100%)",
             }}
         >
-            {/* Background decorations */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div
                     className="absolute top-20 right-[10%] w-96 h-96 rounded-full opacity-[0.07]"
@@ -362,7 +557,6 @@ function Hero() {
                             "radial-gradient(circle, #1A6644 0%, transparent 70%)",
                     }}
                 />
-                {/* Grid lines */}
                 <div
                     className="absolute inset-0 opacity-[0.03]"
                     style={{
@@ -371,7 +565,6 @@ function Hero() {
                         backgroundSize: "60px 60px",
                     }}
                 />
-                {/* Diagonal accent */}
                 <div
                     className="absolute top-0 right-0 w-1/2 h-full opacity-[0.04]"
                     style={{
@@ -383,7 +576,6 @@ function Hero() {
 
             <div className="relative max-w-7xl mx-auto px-5 lg:px-10 py-32 w-full">
                 <div className="grid lg:grid-cols-2 gap-16 items-center">
-                    {/* Left */}
                     <div>
                         <div
                             ref={badgeRef}
@@ -392,10 +584,9 @@ function Hero() {
                             <span className="w-1.5 h-1.5 rounded-full bg-[#78BE20] animate-pulse" />
                             Institution de microfinance
                         </div>
-
                         <div ref={titleRef}>
                             <h1
-                                className="text-5xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-0"
+                                className="text-4xl sm:text-5xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight"
                                 style={{
                                     fontFamily: "'Playfair Display', serif",
                                 }}
@@ -409,7 +600,6 @@ function Hero() {
                                 </span>
                             </h1>
                         </div>
-
                         <p
                             ref={subtitleRef}
                             className="mt-7 text-white/55 text-lg leading-relaxed max-w-lg"
@@ -419,10 +609,9 @@ function Hero() {
                             remboursements flexibles et un système d'épargne
                             intégré.
                         </p>
-
                         <div
                             ref={ctaRef}
-                            className="mt-10 flex flex-wrap gap-4"
+                            className="mt-10 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4"
                         >
                             <Link
                                 href="/adhesion"
@@ -435,14 +624,16 @@ function Hero() {
                             </Link>
                             <a
                                 href="#services"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    scrollTo("#services");
+                                }}
                                 className="flex items-center gap-3 border border-white/20 text-white font-medium px-7 py-4 rounded-xl text-sm hover:border-[#78BE20]/50 hover:bg-white/5 transition-all duration-300"
                             >
                                 Découvrir nos services
                             </a>
                         </div>
-
-                        {/* Trust indicators */}
-                        <div className="mt-12 flex items-center gap-8">
+                        <div className="mt-12 flex items-center gap-4 sm:gap-8 flex-wrap">
                             {[
                                 {
                                     value: "500+",
@@ -453,7 +644,7 @@ function Hero() {
                             ].map((stat) => (
                                 <div key={stat.label} className="text-center">
                                     <p
-                                        className="text-[#78BE20] text-2xl font-black"
+                                        className="text-[#78BE20] text-xl sm:text-2xl font-black"
                                         style={{
                                             fontFamily:
                                                 "'Playfair Display', serif",
@@ -461,15 +652,13 @@ function Hero() {
                                     >
                                         {stat.value}
                                     </p>
-                                    <p className="text-white/40 text-xs mt-0.5 whitespace-nowrap">
+                                    <p className="text-white/40 text-[10px] sm:text-xs mt-0.5 whitespace-nowrap">
                                         {stat.label}
                                     </p>
                                 </div>
                             ))}
                         </div>
                     </div>
-
-                    {/* Right — floating cards */}
                     <div
                         ref={cardsRef}
                         className="hidden lg:grid grid-cols-2 gap-4"
@@ -480,34 +669,29 @@ function Hero() {
                                 title: "Prêts rapides",
                                 desc: "Financement accordé en quelques jours après validation de votre dossier.",
                                 color: "#78BE20",
-                                delay: "0s",
                             },
                             {
                                 icon: <IconCalendar />,
                                 title: "Remboursement quotidien",
                                 desc: "Remboursez à votre rythme grâce à notre système de collecte journalière.",
                                 color: "#1A6644",
-                                delay: "0.4s",
                             },
                             {
                                 icon: <IconPiggy />,
                                 title: "Épargne intégrée",
                                 desc: "Constituez votre épargne automatiquement à chaque remboursement.",
                                 color: "#3DAF7A",
-                                delay: "0.8s",
                             },
                             {
                                 icon: <IconShield />,
                                 title: "Données sécurisées",
                                 desc: "Vos informations financières sont protégées et accessibles en temps réel.",
                                 color: "#2E9E6B",
-                                delay: "1.2s",
                             },
                         ].map((card, i) => (
                             <div
                                 key={i}
-                                className={`hero-float bg-white/[0.05] backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/[0.08] hover:border-white/20 transition-all duration-300 cursor-default`}
-                                style={{ animationDelay: card.delay }}
+                                className="hero-float bg-white/[0.05] backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/[0.08] hover:border-white/20 transition-all duration-300 cursor-default"
                             >
                                 <div
                                     className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
@@ -529,14 +713,15 @@ function Hero() {
                     </div>
                 </div>
             </div>
-
-            {/* Scroll indicator */}
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+            <button
+                onClick={() => scrollTo("#services")}
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 hover:opacity-70 transition-opacity cursor-pointer"
+            >
                 <span className="text-white text-[10px] tracking-widest uppercase">
                     Défiler
                 </span>
                 <div className="w-px h-12 bg-gradient-to-b from-white to-transparent animate-pulse" />
-            </div>
+            </button>
         </section>
     );
 }
@@ -613,33 +798,35 @@ function Services() {
     ];
 
     return (
-        <section id="services" className="py-28 bg-[#F0F7F1]">
+        <section
+            id="services"
+            className="py-28 bg-[#F0F7F1] dark:bg-gray-900 transition-colors duration-300"
+        >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 <div className="text-center mb-20" data-aos="fade-up">
                     <span className="inline-block text-[#78BE20] text-xs font-bold tracking-[0.3em] uppercase mb-4">
                         Ce que nous offrons
                     </span>
                     <h2
-                        className="text-4xl lg:text-5xl font-black text-[#0D3320] leading-tight"
+                        className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white leading-tight"
                         style={{ fontFamily: "'Playfair Display', serif" }}
                     >
                         Nos services{" "}
                         <span className="text-[#78BE20]">financiers</span>
                     </h2>
-                    <p className="mt-5 text-[#0D3320]/55 text-lg max-w-xl mx-auto leading-relaxed">
+                    <p className="mt-5 text-[#0D3320]/55 dark:text-gray-400 text-lg max-w-xl mx-auto leading-relaxed">
                         Une gamme complète de solutions pensées pour accompagner
                         les petits commerçants dans leur développement
                         économique.
                     </p>
                 </div>
-
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {services.map((s, i) => (
                         <div
                             key={i}
                             data-aos="fade-up"
                             data-aos-delay={i * 80}
-                            className="group bg-white rounded-2xl p-7 border border-[#0D3320]/5 hover:shadow-[0_20px_60px_rgba(11,31,58,0.12)] hover:-translate-y-2 transition-all duration-400 cursor-default"
+                            className="group bg-white dark:bg-gray-800 rounded-2xl p-7 border border-[#0D3320]/5 dark:border-gray-700 hover:shadow-[0_20px_60px_rgba(13,51,32,0.12)] dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.3)] hover:-translate-y-2 transition-all duration-400 cursor-default"
                         >
                             <div
                                 className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
@@ -651,21 +838,21 @@ function Services() {
                                 {s.icon}
                             </div>
                             <h3
-                                className="text-[#0D3320] font-bold text-lg mb-3"
+                                className="text-[#0D3320] dark:text-white font-bold text-lg mb-3"
                                 style={{
                                     fontFamily: "'Playfair Display', serif",
                                 }}
                             >
                                 {s.title}
                             </h3>
-                            <p className="text-[#0D3320]/55 text-sm leading-relaxed mb-5">
+                            <p className="text-[#0D3320]/55 dark:text-gray-400 text-sm leading-relaxed mb-5">
                                 {s.desc}
                             </p>
                             <ul className="flex flex-col gap-2">
                                 {s.features.map((f, j) => (
                                     <li
                                         key={j}
-                                        className="flex items-center gap-2.5 text-xs text-[#0D3320]/70 font-medium"
+                                        className="flex items-center gap-2.5 text-xs text-[#0D3320]/70 dark:text-gray-400 font-medium"
                                     >
                                         <span
                                             className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
@@ -696,9 +883,8 @@ function Stats() {
         { value: "98%", label: "Taux de remboursement", icon: <IconTrendUp /> },
         { value: "3 ans", label: "D'expertise terrain", icon: <IconShield /> },
     ];
-
     return (
-        <section className="py-20 bg-[#0D3320] relative overflow-hidden">
+        <section className="py-20 bg-[#0D3320] dark:bg-gray-950 relative overflow-hidden transition-colors duration-300">
             <div
                 className="absolute inset-0 opacity-[0.04] pointer-events-none"
                 style={{
@@ -764,31 +950,30 @@ function HowItWorks() {
             color: "#A8D428",
         },
     ];
-
     return (
-        <section id="fonctionnement" className="py-28 bg-white">
+        <section
+            id="fonctionnement"
+            className="py-28 bg-white dark:bg-gray-800 transition-colors duration-300"
+        >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 <div className="text-center mb-20" data-aos="fade-up">
                     <span className="inline-block text-[#78BE20] text-xs font-bold tracking-[0.3em] uppercase mb-4">
                         Processus simple
                     </span>
                     <h2
-                        className="text-4xl lg:text-5xl font-black text-[#0D3320]"
+                        className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white"
                         style={{ fontFamily: "'Playfair Display', serif" }}
                     >
                         Comment ça{" "}
                         <span className="text-[#78BE20]">fonctionne</span> ?
                     </h2>
-                    <p className="mt-5 text-[#0D3320]/55 text-lg max-w-xl mx-auto">
+                    <p className="mt-5 text-[#0D3320]/55 dark:text-gray-400 text-lg max-w-xl mx-auto">
                         Un processus simple et transparent en 4 étapes pour
                         accéder au financement dont vous avez besoin.
                     </p>
                 </div>
-
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-                    {/* Connecting line desktop */}
                     <div className="hidden lg:block absolute top-16 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-transparent via-[#78BE20]/30 to-transparent" />
-
                     {steps.map((step, i) => (
                         <div
                             key={i}
@@ -797,7 +982,7 @@ function HowItWorks() {
                             className="relative text-center group"
                         >
                             <div
-                                className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6 border-2 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white z-10 relative"
+                                className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6 border-2 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg bg-white dark:bg-gray-800 z-10 relative"
                                 style={{
                                     borderColor: step.color,
                                     color: step.color,
@@ -809,14 +994,14 @@ function HowItWorks() {
                                 </span>
                             </div>
                             <h3
-                                className="text-[#0D3320] font-bold text-base mb-3"
+                                className="text-[#0D3320] dark:text-white font-bold text-base mb-3"
                                 style={{
                                     fontFamily: "'Playfair Display', serif",
                                 }}
                             >
                                 {step.title}
                             </h3>
-                            <p className="text-[#0D3320]/55 text-sm leading-relaxed">
+                            <p className="text-[#0D3320]/55 dark:text-gray-400 text-sm leading-relaxed">
                                 {step.desc}
                             </p>
                         </div>
@@ -830,7 +1015,10 @@ function HowItWorks() {
 // ─── ABOUT ────────────────────────────────────────────────────────────────────
 function About() {
     return (
-        <section id="apropos" className="py-28 bg-[#F0F7F1]">
+        <section
+            id="apropos"
+            className="py-28 bg-[#F0F7F1] dark:bg-gray-900 transition-colors duration-300"
+        >
             <div className="max-w-7xl mx-auto px-5 lg:px-10">
                 <div className="grid lg:grid-cols-2 gap-16 items-center">
                     <div data-aos="fade-right">
@@ -838,20 +1026,20 @@ function About() {
                             Notre institution
                         </span>
                         <h2
-                            className="text-4xl lg:text-5xl font-black text-[#0D3320] leading-tight mb-6"
+                            className="text-4xl lg:text-5xl font-black text-[#0D3320] dark:text-white leading-tight mb-6"
                             style={{ fontFamily: "'Playfair Display', serif" }}
                         >
                             Au service des{" "}
                             <span className="text-[#78BE20]">commerçants</span>{" "}
                             depuis des années
                         </h2>
-                        <p className="text-[#0D3320]/60 text-base leading-relaxed mb-5">
+                        <p className="text-[#0D3320]/60 dark:text-gray-400 text-base leading-relaxed mb-5">
                             Notre institution de microfinance a été fondée avec
                             une vision claire : permettre aux petits commerçants
                             d'accéder facilement à des financements adaptés pour
                             développer leurs activités.
                         </p>
-                        <p className="text-[#0D3320]/60 text-base leading-relaxed mb-8">
+                        <p className="text-[#0D3320]/60 dark:text-gray-400 text-base leading-relaxed mb-8">
                             Grâce à une application numérique performante, nous
                             digitalisons chaque étape — de la demande de prêt au
                             suivi des remboursements — pour garantir
@@ -866,7 +1054,7 @@ function About() {
                             ].map((item, i) => (
                                 <li
                                     key={i}
-                                    className="flex items-start gap-3 text-[#0D3320]/75 text-sm"
+                                    className="flex items-start gap-3 text-[#0D3320]/75 dark:text-gray-300 text-sm"
                                 >
                                     <span className="w-5 h-5 rounded-full bg-[#78BE20]/20 text-[#78BE20] flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <IconCheck />
@@ -876,7 +1064,6 @@ function About() {
                             ))}
                         </ul>
                     </div>
-
                     <div
                         data-aos="fade-left"
                         className="grid grid-cols-2 gap-4"
@@ -904,17 +1091,19 @@ function About() {
                                 label: "Années d'expérience",
                                 value: "3+",
                                 bg: "#F0F7F1",
+                                darkBg: "#1f2937",
                                 text: "#0D3320",
+                                darkText: "white",
                                 border: true,
                             },
                         ].map((card, i) => (
                             <div
                                 key={i}
-                                className={`rounded-2xl p-7 flex flex-col justify-between aspect-square ${card.border ? "border-2 border-[#0D3320]/10" : ""}`}
+                                className={`rounded-2xl p-4 sm:p-7 flex flex-col justify-between aspect-square ${card.border ? "border-2 border-[#0D3320]/10 dark:border-gray-600" : ""}`}
                                 style={{ background: card.bg }}
                             >
                                 <p
-                                    className="text-4xl font-black"
+                                    className="text-2xl sm:text-4xl font-black"
                                     style={{
                                         color: card.text,
                                         fontFamily: "'Playfair Display', serif",
@@ -923,7 +1112,7 @@ function About() {
                                     {card.value}
                                 </p>
                                 <p
-                                    className="text-sm font-medium opacity-70"
+                                    className="text-xs sm:text-sm font-medium opacity-70"
                                     style={{ color: card.text }}
                                 >
                                     {card.label}
@@ -940,7 +1129,7 @@ function About() {
 // ─── CTA ──────────────────────────────────────────────────────────────────────
 function CTA() {
     return (
-        <section className="py-24 bg-[#0D3320] relative overflow-hidden">
+        <section className="py-24 bg-[#0D3320] dark:bg-gray-950 relative overflow-hidden transition-colors duration-300">
             <div className="absolute inset-0 pointer-events-none">
                 <div
                     className="absolute top-0 left-1/4 w-72 h-72 rounded-full opacity-10"
@@ -977,7 +1166,7 @@ function CTA() {
                         faites partie des centaines de commerçants qui nous font
                         déjà confiance.
                     </p>
-                    <div className="flex flex-wrap justify-center gap-4">
+                    <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
                         <Link
                             href="/adhesion"
                             className="group flex items-center gap-3 bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] font-bold px-8 py-4 rounded-xl text-sm hover:shadow-[0_8px_30px_rgba(120,190,32,0.45)] transition-all duration-300 hover:-translate-y-0.5"
@@ -1000,107 +1189,10 @@ function CTA() {
     );
 }
 
-// ─── CONTACT ──────────────────────────────────────────────────────────────────
-function Contact() {
-    return (
-        <section id="contact" className="py-24 bg-white">
-            <div className="max-w-7xl mx-auto px-5 lg:px-10">
-                <div className="text-center mb-16" data-aos="fade-up">
-                    <span className="inline-block text-[#78BE20] text-xs font-bold tracking-[0.3em] uppercase mb-4">
-                        Contactez-nous
-                    </span>
-                    <h2
-                        className="text-4xl lg:text-5xl font-black text-[#0D3320]"
-                        style={{ fontFamily: "'Playfair Display', serif" }}
-                    >
-                        Nous sommes à votre{" "}
-                        <span className="text-[#78BE20]">écoute</span>
-                    </h2>
-                </div>
-                <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                    {[
-                        {
-                            icon: "📍",
-                            label: "Adresse",
-                            value: "Cotonou, Bénin",
-                        },
-                        {
-                            icon: "📞",
-                            label: "Téléphone",
-                            value: "+229 00 00 00 00",
-                        },
-                        {
-                            icon: "✉️",
-                            label: "Email",
-                            value: "contact@microfinance.bj",
-                        },
-                    ].map((c, i) => (
-                        <div
-                            key={i}
-                            data-aos="fade-up"
-                            data-aos-delay={i * 100}
-                            className="bg-[#F0F7F1] rounded-2xl p-8 text-center hover:shadow-lg transition-shadow"
-                        >
-                            <div className="text-4xl mb-4">{c.icon}</div>
-                            <p className="text-[#78BE20] text-xs font-bold tracking-widest uppercase mb-2">
-                                {c.label}
-                            </p>
-                            <p className="text-[#0D3320] font-semibold">
-                                {c.value}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
-// ─── FOOTER ───────────────────────────────────────────────────────────────────
-function Footer() {
-    return (
-        <footer className="bg-[#0A2B16] text-white/50 py-12 border-t border-white/5">
-            <div className="max-w-7xl mx-auto px-5 lg:px-10">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#78BE20] to-[#9AD435] flex items-center justify-center">
-                            <span className="text-[#0D3320] font-black text-sm">
-                                M
-                            </span>
-                        </div>
-                        <p
-                            className="text-white font-bold text-sm"
-                            style={{ fontFamily: "'Playfair Display', serif" }}
-                        >
-                            MicroFinance
-                        </p>
-                    </div>
-                    <p className="text-xs text-center">
-                        © {new Date().getFullYear()} MicroFinance. Tous droits
-                        réservés.
-                    </p>
-                    <div className="flex items-center gap-6 text-xs">
-                        <a
-                            href="#"
-                            className="hover:text-[#78BE20] transition-colors"
-                        >
-                            Mentions légales
-                        </a>
-                        <a
-                            href="#"
-                            className="hover:text-[#78BE20] transition-colors"
-                        >
-                            Confidentialité
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </footer>
-    );
-}
-
 // ─── ROOT ─────────────────────────────────────────────────────────────────────
 export default function Home() {
+    const [dark, setDark] = useDarkMode();
+
     useEffect(() => {
         AOS.init({
             duration: 700,
@@ -1109,7 +1201,10 @@ export default function Home() {
             offset: 60,
         });
 
-        // Load Google Fonts
+        import("gsap/ScrollToPlugin").then(({ ScrollToPlugin }) => {
+            gsap.registerPlugin(ScrollToPlugin);
+        });
+
         const link = document.createElement("link");
         link.href =
             "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap";
@@ -1120,15 +1215,17 @@ export default function Home() {
     return (
         <>
             <Head title="Accueil — MicroFinance" />
-            <Navbar />
-            <Hero />
-            <Services />
-            <Stats />
-            <HowItWorks />
-            <About />
-            <CTA />
-            <Contact />
-            <Footer />
+            <div className="overflow-x-hidden">
+                <Navbar dark={dark} setDark={setDark} />
+                <Hero />
+                <Services />
+                <Stats />
+                <HowItWorks />
+                <About />
+                <CTA />
+                <Contact />
+                <Footer />
+            </div>
         </>
     );
 }

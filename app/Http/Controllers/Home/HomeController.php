@@ -10,6 +10,6 @@ class HomeController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Home', ['message' => 'Je suis le meilleur']);
+        return Inertia::render('Site/Home', ['message' => 'Je suis le meilleur']);
     }
 }
