@@ -37,7 +37,7 @@ function DarkToggle({ dark, setDark, scrolled }) {
             onClick={() => setDark(!dark)}
             aria-label="Basculer le mode sombre"
             className={`relative w-12 h-6 rounded-full transition-all duration-300 focus:outline-none flex-shrink-0
-                ${dark ? "bg-[#78BE20]" : scrolled ? "bg-[#0D3320]/15" : "bg-white/20"}`}
+                ${dark ? "bg-[#78BE20]" : "bg-[#0D3320]/15 dark:bg-white/20"}`}
         >
             <span
                 className={`absolute top-1 w-4 h-4 rounded-full transition-all duration-300 flex items-center justify-center
@@ -134,12 +134,7 @@ export default function Navbar({ dark, setDark }) {
                 WebkitTransform: "translateZ(0)",
                 transform: "translateZ(0)",
             }}
-            className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500
-                ${
-                    scrolled
-                        ? "bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-[0_2px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_30px_rgba(0,0,0,0.4)]"
-                        : "bg-transparent"
-                }`}
+            className="fixed top-0 left-0 right-0 z-50 transition-colors duration-500 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-[0_2px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_30px_rgba(0,0,0,0.4)]"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-10 flex items-center justify-between h-16 lg:h-20 min-w-0">
                 {/* Logo */}
@@ -155,8 +150,7 @@ export default function Navbar({ dark, setDark }) {
                     />
                     <div className="leading-tight min-w-0">
                         <p
-                            className={`font-black text-xs sm:text-sm lg:text-base tracking-wide transition-colors truncate
-                            ${scrolled ? "text-gray-900 dark:text-white" : "text-white"}`}
+                            className="font-black text-xs sm:text-sm lg:text-base tracking-wide transition-colors truncate text-gray-900 dark:text-white"
                             style={{ fontFamily: "'Playfair Display', serif" }}
                         >
                             MicroFinance
@@ -178,9 +172,7 @@ export default function Navbar({ dark, setDark }) {
                                     ${
                                         active === l.href
                                             ? "text-[#78BE20]"
-                                            : scrolled
-                                              ? "text-gray-600 dark:text-gray-300 hover:text-[#78BE20] dark:hover:text-[#78BE20]"
-                                              : "text-white/70 hover:text-[#78BE20]"
+                                            : "text-gray-600 dark:text-gray-300 hover:text-[#78BE20] dark:hover:text-[#78BE20]"
                                     }`}
                             >
                                 {l.label}
@@ -206,7 +198,7 @@ export default function Navbar({ dark, setDark }) {
                     <Link
                         href="/login"
                         className={`text-sm font-medium px-4 py-2 transition-colors
-                            ${scrolled ? "text-gray-600 dark:text-gray-300 hover:text-[#0D3320] dark:hover:text-white" : "text-white/80 hover:text-white"}`}
+                            ${"text-gray-600 dark:text-gray-300 hover:text-[#0D3320] dark:hover:text-white"}`}
                     >
                         Connexion
                     </Link>
@@ -227,7 +219,7 @@ export default function Navbar({ dark, setDark }) {
                     />
                     <button
                         onClick={() => setOpen(!open)}
-                        className={`p-1.5 transition-colors rounded-lg ${scrolled ? "text-gray-900 dark:text-white" : "text-white"}`}
+                        className={`p-1.5 transition-colors rounded-lg ${"text-gray-900 dark:text-white"}`}
                     >
                         {open ? <IconX /> : <IconMenu />}
                     </button>
