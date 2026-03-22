@@ -1,5 +1,5 @@
 import FeatureItem from "./SubComponents/FeatureItem";
-import StatCard from "./Ux/StatCard";
+import StatCard from "../../Components/Ux/StatCard";
 
 export default function AboutSection() {
     const features = [

@@ -1,8 +1,8 @@
 import StatItem from "./SubComponents/StatItem";
-import IconUsers from "./Ux/IconUsers";
-import IconCoins from "./Ux/IconCoins";
-import IconTrendUp from "./Ux/IconTrendUp";
-import IconShield from "./Ux/IconShield";
+import IconUsers from "../../Components/Ux/IconUsers";
+import IconCoins from "../../Components/Ux/IconCoins";
+import IconTrendUp from "../../Components/Ux/IconTrendUp";
+import IconShield from "../../Components/Ux/IconShield";
 
 export default function Stats() {
     const stats = [

@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import IconArrow from "../Components/Ux/IconArrow";
+import IconArrow from "../../Components/Ux/IconArrow";
 
 export default function CTA() {
     return (

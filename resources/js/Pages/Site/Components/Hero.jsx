@@ -2,11 +2,11 @@ import { useRef, useEffect } from "react";
 import { Link } from "@inertiajs/react";
 import gsap from "gsap";
 import useSmoothScroll from "../../Hooks/Site/useSmoothScroll"; // Ton hook pour scroll
-import IconArrow from "./Ux/IconArrow";
-import IconCoins from "./Ux/IconCoins";
-import IconCalendar from "./Ux/IconCalendar";
-import IconPiggy from "./Ux/IconPiggy";
-import IconShield from "./Ux/IconShield";
+import IconArrow from "../../Components/Ux/IconArrow";
+import IconCoins from "../../Components/Ux/IconCoins";
+import IconCalendar from "../../Components/Ux/IconCalendar";
+import IconPiggy from "../../Components/Ux/IconPiggy";
+import IconShield from "../../Components/Ux/IconShield";
 
 export default function Hero() {
     const heroRef = useRef(null);

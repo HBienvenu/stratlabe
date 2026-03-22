@@ -1,12 +1,12 @@
 import ServiceCard from "./SubComponents/ServiceCard";
 
-import IconCoins from "./Ux/IconCoins";
-import IconCalendar from "./Ux/IconCalendar";
-import IconPiggy from "./Ux/IconPiggy";
-import IconTrendUp from "./Ux/IconTrendUp";
-import IconShield from "./Ux/IconShield";
-import IconUsers from "./Ux/IconUsers";
-import IconCheck from "./Ux/IconCheck";
+import IconCoins from "../../Components/Ux/IconCoins";
+import IconCalendar from "../../Components/Ux/IconCalendar";
+import IconPiggy from "../../Components/Ux/IconPiggy";
+import IconTrendUp from "../../Components/Ux/IconTrendUp";
+import IconShield from "../../Components/Ux/IconShield";
+import IconUsers from "../../Components/Ux/IconUsers";
+import IconCheck from "../../Components/Ux/IconCheck";
 
 export default function Services() {
     const services = [

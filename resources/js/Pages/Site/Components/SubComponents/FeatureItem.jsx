@@ -1,4 +1,4 @@
-import IconCheck from "../Ux/IconCheck";
+import IconCheck from "../../../Components/Ux/IconCheck";
 
 export default function FeatureItem({ children }) {
     return (
