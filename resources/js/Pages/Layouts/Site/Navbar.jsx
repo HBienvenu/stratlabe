@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "@inertiajs/react";
-import useSmoothScroll from "../../Hooks/Site/useSmoothScroll";
+import { Link, router, usePage } from "@inertiajs/react";
 
 // ─── ICONS ────────────────────────────────────────────────────────────────────
 const IconMenu = () => (
@@ -31,7 +30,7 @@ const IconX = () => (
 );
 
 // ─── DARK TOGGLE ──────────────────────────────────────────────────────────────
-function DarkToggle({ dark, setDark, scrolled }) {
+function DarkToggle({ dark, setDark }) {
     return (
         <button
             onClick={() => setDark(!dark)}
@@ -88,19 +87,75 @@ const NAV_LINKS = [
 
 const SECTIONS = NAV_LINKS.map((l) => l.href);
 
+// ─── SCROLL LENT PERSONNALISÉ ─────────────────────────────────────────────────
+// Augmente `duration` (ms) pour ralentir encore plus
+function smoothScrollTo(selector, duration = 1200) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+
+    const navHeight = 50; // h-20 = 80px en desktop, h-16 = 64px en mobile
+    const offset = 24; // espace de respiration
+
+    const start = window.scrollY;
+    const targetTop =
+        el.getBoundingClientRect().top + window.scrollY - navHeight - offset;
+    const diff = targetTop - start;
+    let startTime = null;
+
+    // Easing ease-in-out cubique
+    const ease = (t) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        window.scrollTo(0, start + diff * ease(progress));
+        if (progress < 1) requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+}
+
 // ─── NAVBAR ───────────────────────────────────────────────────────────────────
 export default function Navbar({ dark, setDark }) {
+    const { url } = usePage(); // URL Inertia réactive (change sans rechargement)
+
+    const isHome = url === "/" || url.startsWith("/#");
+    const isLogin = url.startsWith("/login");
+
     const [scrolled, setScrolled] = useState(false);
     const [open, setOpen] = useState(false);
-    const [active, setActive] = useState("#accueil");
-    const scrollTo = useSmoothScroll();
 
+    // active = ancre courante sur la home, "login" sur /login, "" ailleurs
+    const [active, setActive] = useState(() => {
+        if (isLogin) return "login";
+        if (isHome) return "#accueil";
+        return "";
+    });
+
+    // Resynchronise quand Inertia change de page
     useEffect(() => {
-        // Scroll detection
+        if (isLogin) {
+            setActive("login");
+            return;
+        }
+        if (!isHome) {
+            setActive("");
+            return;
+        }
+        // Sur la home on laisse l'IntersectionObserver gérer
+    }, [url]);
+
+    // Scroll detection + IntersectionObserver (home seulement)
+    useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
         window.addEventListener("scroll", onScroll);
 
-        // Active section detection
+        if (!isHome) {
+            return () => window.removeEventListener("scroll", onScroll);
+        }
+
         const observers = SECTIONS.map((id) => {
             const el = document.querySelector(id);
             if (!el) return null;
@@ -118,14 +173,32 @@ export default function Navbar({ dark, setDark }) {
             window.removeEventListener("scroll", onScroll);
             observers.forEach((o) => o && o.disconnect());
         };
-    }, []);
+    }, [isHome]);
 
+    // ─── HANDLER ANCRES ───────────────────────────────────────────────────────
     const handleAnchor = (e, href) => {
         e.preventDefault();
+        e.stopPropagation();
+
         setActive(href);
         setOpen(false);
-        scrollTo(href);
+
+        if (isHome) {
+            // Sur la home : scroll lent direct
+            smoothScrollTo(href);
+        } else {
+            // Sur /login ou autre : navigation SPA sans saut visuel vers le haut
+            router.visit("/", {
+                preserveScroll: true,
+                onSuccess: () => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => smoothScrollTo(href));
+                    });
+                },
+            });
+        }
     };
+    // ──────────────────────────────────────────────────────────────────────────
 
     return (
         <nav
@@ -190,18 +263,28 @@ export default function Navbar({ dark, setDark }) {
 
                 {/* Desktop CTA */}
                 <div className="hidden lg:flex items-center gap-3">
-                    <DarkToggle
-                        dark={dark}
-                        setDark={setDark}
-                        scrolled={scrolled}
-                    />
+                    <DarkToggle dark={dark} setDark={setDark} />
+
+                    {/* Connexion — même style actif que les ancres */}
                     <Link
-                        href="/login"
-                        className={`text-sm font-medium px-4 py-2 transition-colors
-                            ${"text-gray-600 dark:text-gray-300 hover:text-[#0D3320] dark:hover:text-white"}`}
+                        href={route("login")}
+                        className={`relative text-sm font-medium px-4 py-2 transition-colors duration-300 group
+                            ${
+                                active === "login"
+                                    ? "text-[#78BE20]"
+                                    : "text-gray-600 dark:text-gray-300 hover:text-[#78BE20] dark:hover:text-[#78BE20]"
+                            }`}
                     >
                         Connexion
+                        <span
+                            className={`absolute -bottom-1 left-4 right-4 h-[2px] bg-[#78BE20] rounded-full transition-all duration-300
+                            ${active === "login" ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"}`}
+                        />
+                        {active === "login" && (
+                            <span className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#78BE20]" />
+                        )}
                     </Link>
+
                     <Link
                         href="/adhesion"
                         className="bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] text-sm font-bold px-5 py-2.5 rounded-lg hover:shadow-[0_0_20px_rgba(120,190,32,0.4)] transition-all duration-300 hover:scale-105"
@@ -212,14 +295,10 @@ export default function Navbar({ dark, setDark }) {
 
                 {/* Mobile right side */}
                 <div className="flex lg:hidden items-center gap-2 flex-shrink-0">
-                    <DarkToggle
-                        dark={dark}
-                        setDark={setDark}
-                        scrolled={scrolled}
-                    />
+                    <DarkToggle dark={dark} setDark={setDark} />
                     <button
                         onClick={() => setOpen(!open)}
-                        className={`p-1.5 transition-colors rounded-lg ${"text-gray-900 dark:text-white"}`}
+                        className="p-1.5 transition-colors rounded-lg text-gray-900 dark:text-white"
                     >
                         {open ? <IconX /> : <IconMenu />}
                     </button>
@@ -253,13 +332,24 @@ export default function Navbar({ dark, setDark }) {
                             {l.label}
                         </a>
                     ))}
+
                     <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+                        {/* Connexion mobile — même style actif que les ancres */}
                         <Link
                             href="/login"
-                            className="text-center border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium px-5 py-3 rounded-xl hover:border-[#78BE20]/50 transition-colors"
+                            className={`flex items-center gap-3 text-base font-medium py-3 px-4 rounded-xl transition-all duration-200
+                                ${
+                                    active === "login"
+                                        ? "bg-[#78BE20]/10 text-[#78BE20]"
+                                        : "border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 justify-center text-sm hover:border-[#78BE20]/50"
+                                }`}
                         >
+                            {active === "login" && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#78BE20] flex-shrink-0" />
+                            )}
                             Connexion
                         </Link>
+
                         <Link
                             href="/adhesion"
                             className="text-center bg-gradient-to-r from-[#78BE20] to-[#9AD435] text-[#0D3320] text-sm font-bold px-5 py-3 rounded-xl"
