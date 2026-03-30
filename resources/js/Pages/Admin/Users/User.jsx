@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { Head } from "@inertiajs/react";
+import AdminLayout from "../../Layouts/Admin/AdminLayout";
+import DataTable from "../../Components/Table/DataTable";
 
 // ─── Static Data ───────────────────────────────────────────────────────────────
 const SITES = [
@@ -157,16 +158,6 @@ const ENCOURS_REGIONS = [
     { label: "Mono", pct: 26, val: "22,8 M" },
 ];
 
-const NAV_ITEMS = [
-    { icon: "⊞", label: "Tableau de bord", key: "dashboard" },
-    { icon: "🏦", label: "Sites / Agences", key: "sites" },
-    { icon: "👥", label: "Clients", key: "clients" },
-    { icon: "💳", label: "Crédits", key: "credits" },
-    { icon: "📊", label: "Rapports", key: "rapports" },
-    { icon: "⚙️", label: "Paramètres", key: "parametres" },
-];
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
 
 const statusClasses = {
@@ -185,365 +176,209 @@ const StatusBadge = ({ statut }) => (
     </span>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Définition des colonnes ───────────────────────────────────────────────────
+const SITES_COLUMNS = [
+    {
+        key: "code",
+        label: "Code",
+        render: (v) => (
+            <span className="font-mono text-xs text-slate-400">{v}</span>
+        ),
+    },
+    {
+        key: "nom",
+        label: "Nom du site",
+        render: (v) => (
+            <span className="font-semibold text-slate-800 whitespace-nowrap">
+                {v}
+            </span>
+        ),
+    },
+    {
+        key: "region",
+        label: "Région",
+        render: (v) => (
+            <span className="text-slate-500 whitespace-nowrap">{v}</span>
+        ),
+    },
+    {
+        key: "responsable",
+        label: "Responsable",
+        render: (v) => (
+            <span className="text-slate-500 whitespace-nowrap">{v}</span>
+        ),
+    },
+    {
+        key: "clients",
+        label: "Clients",
+        className: "text-right",
+        render: (v) => (
+            <span className="font-bold text-slate-800 block text-right">
+                {v.toLocaleString("fr-FR")}
+            </span>
+        ),
+    },
+    {
+        key: "encours",
+        label: "Encours",
+        className: "text-right",
+        render: (v) => (
+            <span className="text-slate-700 block text-right whitespace-nowrap">
+                {fmt(v)}
+            </span>
+        ),
+    },
+    {
+        key: "statut",
+        label: "Statut",
+        render: (v) => <StatusBadge statut={v} />,
+    },
+];
+
+// ─── Page ──────────────────────────────────────────────────────────────────────
 export default function AdminDashboard() {
-    const [active, setActive] = useState("dashboard");
-    const [sideOpen, setSideOpen] = useState(true);
-    const [search, setSearch] = useState("");
-
-    const filteredSites = SITES.filter(
-        (s) =>
-            s.nom.toLowerCase().includes(search.toLowerCase()) ||
-            s.ville.toLowerCase().includes(search.toLowerCase()),
-    );
-
     return (
-        <>
-            <Head title="Administration – MicroFinance" />
+        <AdminLayout>
+            <Head title="Tableau de bord – MicroFinance" />
 
-            <div className="flex min-h-screen bg-slate-50">
-                {/* ══ SIDEBAR ══════════════════════════════════════════════════════════ */}
-                <aside
-                    className={`fixed top-0 left-0 bottom-0 z-50 flex flex-col bg-gradient-to-b from-slate-900 to-slate-800 shadow-2xl transition-all duration-300 overflow-hidden ${sideOpen ? "w-60" : "w-[68px]"}`}
-                >
-                    {/* Logo */}
-                    <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10 flex-shrink-0">
-                        <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center text-lg shadow-lg">
-                            🏦
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+                {STATS.map((s, i) => (
+                    <div
+                        key={i}
+                        className={`bg-white rounded-2xl p-5 shadow-sm border-t-4 ${s.accent} flex flex-col gap-2`}
+                    >
+                        <div className="flex justify-between items-start">
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                                {s.label}
+                            </p>
+                            <span className="text-2xl">{s.icon}</span>
                         </div>
-                        {sideOpen && (
-                            <div className="overflow-hidden whitespace-nowrap">
-                                <p className="text-white font-bold text-sm leading-tight">
-                                    MicroFin
-                                </p>
-                                <p className="text-slate-400 text-xs">
-                                    Administration
-                                </p>
-                            </div>
-                        )}
+                        <p className="text-3xl font-extrabold text-slate-900">
+                            {s.value}
+                        </p>
+                        <p className={`text-xs font-semibold ${s.subColor}`}>
+                            {s.sub}
+                        </p>
                     </div>
+                ))}
+            </div>
 
-                    {/* Nav */}
-                    <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">
-                        {NAV_ITEMS.map((item) => (
-                            <button
-                                key={item.key}
-                                onClick={() => setActive(item.key)}
-                                className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg border-l-[3px] text-sm font-medium transition-all duration-150 cursor-pointer whitespace-nowrap
-                  ${
-                      active === item.key
-                          ? "border-sky-400 bg-sky-400/10 text-sky-400"
-                          : "border-transparent text-slate-400 hover:bg-white/5 hover:text-slate-200"
-                  }`}
-                            >
-                                <span className="text-lg flex-shrink-0">
-                                    {item.icon}
-                                </span>
-                                {sideOpen && item.label}
-                            </button>
-                        ))}
-                    </nav>
-
-                    {/* Toggle */}
-                    <div className="px-2 py-3 border-t border-white/10 flex-shrink-0">
-                        <button
-                            onClick={() => setSideOpen(!sideOpen)}
-                            className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-slate-400 hover:bg-white/5 hover:text-slate-200 text-sm transition-all cursor-pointer whitespace-nowrap"
-                        >
-                            <span className="flex-shrink-0 text-base">
-                                {sideOpen ? "◀" : "▶"}
-                            </span>
-                            {sideOpen && "Réduire"}
+            {/* Body grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
+                {/* ── DataTable Sites ── */}
+                <div>
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-base font-bold text-slate-900">
+                            Sites / Agences
+                        </h2>
+                        <button className="bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition cursor-pointer">
+                            + Nouveau site
                         </button>
                     </div>
-                </aside>
 
-                {/* ══ MAIN ═════════════════════════════════════════════════════════════ */}
-                <div
-                    className={`flex flex-col flex-1 transition-all duration-300 min-w-0 ${sideOpen ? "ml-60" : "ml-[68px]"}`}
-                >
-                    {/* ── HEADER ── */}
-                    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 px-7 h-16 flex items-center justify-between shadow-sm flex-shrink-0">
-                        <div>
-                            <h1 className="text-lg font-bold text-slate-900 leading-tight">
-                                {NAV_ITEMS.find((n) => n.key === active)
-                                    ?.label ?? "Dashboard"}
-                            </h1>
-                            <p className="text-xs text-slate-400">
-                                Lundi 23 mars 2025 · Exercice en cours
-                            </p>
-                        </div>
+                    <DataTable
+                        data={SITES}
+                        columns={SITES_COLUMNS}
+                        pageSize={5}
+                        searchPlaceholder="Rechercher un site…"
+                        searchKeys={[
+                            "nom",
+                            "ville",
+                            "region",
+                            "responsable",
+                            "code",
+                        ]}
+                        emptyMessage="Aucun site trouvé."
+                        actions={(row) => (
+                            <button className="text-xs border border-slate-200 text-slate-500 hover:border-sky-400 hover:text-sky-600 px-3 py-1 rounded-md transition cursor-pointer">
+                                Voir
+                            </button>
+                        )}
+                    />
+                </div>
 
-                        <div className="flex items-center gap-4">
-                            {/* Search */}
-                            <div className="relative hidden sm:block">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">
-                                    🔍
-                                </span>
-                                <input
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Rechercher un site…"
-                                    className="pl-9 pr-4 py-1.5 text-sm rounded-lg border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 w-52 transition"
-                                />
-                            </div>
-
-                            {/* Notifications */}
-                            <div className="relative cursor-pointer">
-                                <span className="text-xl">🔔</span>
-                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full px-1 min-w-[16px] text-center leading-4">
-                                    3
-                                </span>
-                            </div>
-
-                            {/* Avatar */}
-                            <div className="flex items-center gap-2.5 cursor-pointer">
-                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-violet-500 flex items-center justify-center text-white font-bold text-sm shadow flex-shrink-0">
-                                    DG
-                                </div>
-                                <div className="hidden md:block">
-                                    <p className="text-sm font-semibold text-slate-800 leading-tight">
-                                        Directeur Général
-                                    </p>
-                                    <p className="text-xs text-slate-400">
-                                        Siège social
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </header>
-
-                    {/* ── CONTENT ── */}
-                    <main className="flex-1 p-7 overflow-y-auto">
-                        {/* KPI Cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
-                            {STATS.map((s, i) => (
-                                <div
-                                    key={i}
-                                    className={`bg-white rounded-2xl p-5 shadow-sm border-t-4 ${s.accent} flex flex-col gap-2`}
-                                >
-                                    <div className="flex justify-between items-start">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                                            {s.label}
-                                        </p>
-                                        <span className="text-2xl">
-                                            {s.icon}
+                {/* ── Colonne droite ── */}
+                <div className="flex flex-col gap-5">
+                    {/* Encours par région */}
+                    <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-lg">
+                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-4">
+                            Encours par région
+                        </p>
+                        <div className="space-y-3">
+                            {ENCOURS_REGIONS.map((r) => (
+                                <div key={r.label}>
+                                    <div className="flex justify-between text-xs mb-1">
+                                        <span className="text-slate-300">
+                                            {r.label}
+                                        </span>
+                                        <span className="text-sky-400 font-bold">
+                                            {r.val} FCFA
                                         </span>
                                     </div>
-                                    <p className="text-3xl font-extrabold text-slate-900">
-                                        {s.value}
-                                    </p>
-                                    <p
-                                        className={`text-xs font-semibold ${s.subColor}`}
-                                    >
-                                        {s.sub}
-                                    </p>
+                                    <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                        <div
+                                            className="h-full bg-gradient-to-r from-sky-400 to-sky-500 rounded-full"
+                                            style={{ width: `${r.pct}%` }}
+                                        />
+                                    </div>
                                 </div>
                             ))}
                         </div>
+                    </div>
 
-                        {/* Body grid */}
-                        <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
-                            {/* ── Sites Table ── */}
-                            <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                                    <h2 className="text-base font-bold text-slate-900">
-                                        Sites / Agences
-                                    </h2>
-                                    <button className="bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition cursor-pointer">
-                                        + Nouveau site
-                                    </button>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm">
-                                        <thead className="bg-slate-50 text-slate-500 uppercase text-xs tracking-wide">
-                                            <tr>
-                                                {[
-                                                    "Code",
-                                                    "Nom du site",
-                                                    "Région",
-                                                    "Responsable",
-                                                    "Clients",
-                                                    "Encours",
-                                                    "Statut",
-                                                    "",
-                                                ].map((h) => (
-                                                    <th
-                                                        key={h}
-                                                        className="px-4 py-3 text-left font-semibold whitespace-nowrap"
-                                                    >
-                                                        {h}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-50">
-                                            {filteredSites.map((site) => (
-                                                <tr
-                                                    key={site.id}
-                                                    className="hover:bg-sky-50/60 transition-colors"
-                                                >
-                                                    <td className="px-4 py-3 font-mono text-slate-400 text-xs">
-                                                        {site.code}
-                                                    </td>
-                                                    <td className="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
-                                                        {site.nom}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                                                        {site.region}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                                                        {site.responsable}
-                                                    </td>
-                                                    <td className="px-4 py-3 font-bold text-slate-800 text-right">
-                                                        {site.clients.toLocaleString(
-                                                            "fr-FR",
-                                                        )}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-slate-700 whitespace-nowrap text-right">
-                                                        {fmt(site.encours)}
-                                                    </td>
-                                                    <td className="px-4 py-3">
-                                                        <StatusBadge
-                                                            statut={site.statut}
-                                                        />
-                                                    </td>
-                                                    <td className="px-4 py-3">
-                                                        <button className="text-xs border border-slate-200 text-slate-500 hover:border-sky-400 hover:text-sky-600 px-3 py-1 rounded-md transition cursor-pointer">
-                                                            Voir
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-
-                                    {filteredSites.length === 0 && (
-                                        <div className="py-12 text-center text-slate-400 text-sm">
-                                            Aucun site trouvé pour «&nbsp;
-                                            {search}&nbsp;».
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Pagination */}
-                                <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                                    <span>
-                                        Affichage de {filteredSites.length} sur{" "}
-                                        {SITES.length} sites
-                                    </span>
-                                    <div className="flex gap-1">
-                                        {["‹", "1", "2", "›"].map((p) => (
-                                            <button
-                                                key={p}
-                                                className={`w-7 h-7 rounded flex items-center justify-center transition cursor-pointer text-xs font-semibold
-                        ${p === "1" ? "bg-sky-500 text-white" : "hover:bg-slate-100 text-slate-500"}`}
-                                            >
-                                                {p}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* ── Right column ── */}
-                            <div className="flex flex-col gap-5">
-                                {/* Encours par région */}
-                                <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-lg">
-                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-4">
-                                        Encours par région
-                                    </p>
-                                    <div className="space-y-3">
-                                        {ENCOURS_REGIONS.map((r) => (
-                                            <div key={r.label}>
-                                                <div className="flex justify-between text-xs mb-1">
-                                                    <span className="text-slate-300">
-                                                        {r.label}
-                                                    </span>
-                                                    <span className="text-sky-400 font-bold">
-                                                        {r.val} FCFA
-                                                    </span>
-                                                </div>
-                                                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                                                    <div
-                                                        className="h-full bg-gradient-to-r from-sky-400 to-sky-500 rounded-full transition-all"
-                                                        style={{
-                                                            width: `${r.pct}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Dernières demandes */}
-                                <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                                    <div className="px-5 py-4 border-b border-slate-100">
-                                        <h3 className="text-sm font-bold text-slate-900">
-                                            Dernières demandes de crédit
-                                        </h3>
-                                    </div>
-                                    <div className="divide-y divide-slate-50">
-                                        {RECENT_CREDITS.map((c, i) => (
-                                            <div
-                                                key={i}
-                                                className="px-5 py-3 hover:bg-slate-50 transition-colors"
-                                            >
-                                                <div className="flex justify-between items-start mb-1">
-                                                    <p className="text-sm font-semibold text-slate-800">
-                                                        {c.client}
-                                                    </p>
-                                                    <StatusBadge
-                                                        statut={c.statut}
-                                                    />
-                                                </div>
-                                                <div className="flex justify-between items-center">
-                                                    <p className="text-xs text-slate-400">
-                                                        {c.site} · {c.date}
-                                                    </p>
-                                                    <p className="text-xs font-bold text-sky-600 whitespace-nowrap ml-2">
-                                                        {fmt(c.montant)}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="px-5 py-3 border-t border-slate-100">
-                                        <button className="text-xs text-sky-500 hover:text-sky-700 font-semibold transition cursor-pointer">
-                                            Voir toutes les demandes →
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Alerte agence inactive */}
-                                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3">
-                                    <span className="text-xl flex-shrink-0">
-                                        ⚠️
-                                    </span>
-                                    <div>
-                                        <p className="text-sm font-semibold text-amber-800">
-                                            Agence Natitingou inactive
-                                        </p>
-                                        <p className="text-xs text-amber-600 mt-0.5">
-                                            Aucune activité enregistrée depuis
-                                            30 jours. Veuillez contacter le
-                                            responsable.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                    {/* Dernières demandes */}
+                    <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                        <div className="px-5 py-4 border-b border-slate-100">
+                            <h3 className="text-sm font-bold text-slate-900">
+                                Dernières demandes de crédit
+                            </h3>
                         </div>
-                    </main>
+                        <div className="divide-y divide-slate-50">
+                            {RECENT_CREDITS.map((c, i) => (
+                                <div
+                                    key={i}
+                                    className="px-5 py-3 hover:bg-slate-50 transition-colors"
+                                >
+                                    <div className="flex justify-between items-start mb-1">
+                                        <p className="text-sm font-semibold text-slate-800">
+                                            {c.client}
+                                        </p>
+                                        <StatusBadge statut={c.statut} />
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-xs text-slate-400">
+                                            {c.site} · {c.date}
+                                        </p>
+                                        <p className="text-xs font-bold text-sky-600 whitespace-nowrap ml-2">
+                                            {fmt(c.montant)}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="px-5 py-3 border-t border-slate-100">
+                            <button className="text-xs text-sky-500 hover:text-sky-700 font-semibold transition cursor-pointer">
+                                Voir toutes les demandes →
+                            </button>
+                        </div>
+                    </div>
 
-                    {/* ── FOOTER ── */}
-                    <footer className="px-7 py-3 border-t border-slate-200 bg-white flex items-center justify-between text-xs text-slate-400 flex-shrink-0">
-                        <span>© 2025 MicroFin · Tous droits réservés</span>
-                        <span>v1.0.0</span>
-                    </footer>
+                    {/* Alerte */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3">
+                        <span className="text-xl flex-shrink-0">⚠️</span>
+                        <div>
+                            <p className="text-sm font-semibold text-amber-800">
+                                Agence Natitingou inactive
+                            </p>
+                            <p className="text-xs text-amber-600 mt-0.5">
+                                Aucune activité enregistrée depuis 30 jours.
+                                Veuillez contacter le responsable.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </>
+        </AdminLayout>
     );
 }
