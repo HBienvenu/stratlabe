@@ -164,7 +164,7 @@ export default function Login() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route("login"), { onError: shakeForm });
+        post(route("doLogin"), { onError: shakeForm });
     };
 
     const handleFocus = (e) => {
