@@ -2,72 +2,11 @@ import { Head, useForm } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import SiteLayout from "../Layouts/Site/SiteLayout";
+import IconMail from "../Components/Ux/IconMail";
+import IconLock from "../Components/Ux/IconLock";
+import IconArrowLogin from "../Components/Ux/IconArrowLogin";
+import IconEye from "../Components/Ux/IconEye";
 
-// ─── ICÔNES ───────────────────────────────────────────────────────────────────
-const IconMail = () => (
-    <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className="w-4 h-4"
-    >
-        <rect x="2" y="4" width="20" height="16" rx="2" />
-        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </svg>
-);
-
-const IconLock = () => (
-    <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className="w-4 h-4"
-    >
-        <rect x="3" y="11" width="18" height="11" rx="2" />
-        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
-);
-
-const IconEye = ({ open }) => (
-    <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className="w-4 h-4"
-    >
-        {open ? (
-            <>
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
-                <circle cx="12" cy="12" r="3" />
-            </>
-        ) : (
-            <>
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94" />
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
-                <line x1="2" y1="2" x2="22" y2="22" />
-            </>
-        )}
-    </svg>
-);
-
-const IconArrow = () => (
-    <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-    >
-        <path
-            d="M5 12h14M12 5l7 7-7 7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-    </svg>
-);
 
 // ─── CHAMP INPUT ──────────────────────────────────────────────────────────────
 function Field({ label, id, icon, error, children, required }) {
@@ -82,11 +21,10 @@ function Field({ label, id, icon, error, children, required }) {
             </label>
             <div
                 className={`relative flex items-center rounded-xl border transition-all duration-200
-                ${
-                    error
+                ${error
                         ? "border-red-400 dark:border-red-500 bg-red-50/50 dark:bg-red-900/10"
                         : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 focus-within:border-[#78BE20] dark:focus-within:border-[#78BE20] focus-within:bg-white dark:focus-within:bg-gray-800"
-                }`}
+                    }`}
             >
                 <span className="absolute left-3.5 text-gray-400 dark:text-gray-500 pointer-events-none">
                     {icon}
@@ -100,23 +38,6 @@ function Field({ label, id, icon, error, children, required }) {
             )}
         </div>
     );
-}
-
-// ─── FLOATING ORB ─────────────────────────────────────────────────────────────
-function Orb({ className, delay = 0 }) {
-    const ref = useRef(null);
-    useEffect(() => {
-        gsap.to(ref.current, {
-            y: "+=18",
-            x: "+=8",
-            duration: 4 + delay,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay,
-        });
-    }, []);
-    return <div ref={ref} className={className} />;
 }
 
 // ─── LOGIN PAGE ───────────────────────────────────────────────────────────────
@@ -186,52 +107,25 @@ export default function Login() {
                 ref={wrapRef}
                 className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-950 pt-20 pb-12 px-4"
             >
-                {/* ── Fond décoratif ── */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                    <Orb
-                        delay={0}
-                        className="absolute -top-24 -left-24 w-96 h-96 rounded-full opacity-[0.07] dark:opacity-[0.10]"
-                        style={{
-                            background:
-                                "radial-gradient(circle, #78BE20, transparent 70%)",
-                        }}
-                    />
-                    <Orb
-                        delay={1.2}
-                        className="absolute -bottom-16 -right-16 w-80 h-80 rounded-full opacity-[0.06] dark:opacity-[0.09]"
-                        style={{
-                            background:
-                                "radial-gradient(circle, #0D3320, transparent 70%)",
-                        }}
-                    />
-                    <svg
-                        className="absolute inset-0 w-full h-full opacity-[0.025] dark:opacity-[0.04]"
-                        preserveAspectRatio="none"
-                    >
-                        <defs>
-                            <pattern
-                                id="lg"
-                                width="60"
-                                height="60"
-                                patternUnits="userSpaceOnUse"
-                            >
-                                <path
-                                    d="M 60 0 L 0 0 0 60"
-                                    fill="none"
-                                    stroke="#78BE20"
-                                    strokeWidth="1"
-                                />
-                            </pattern>
-                        </defs>
-                        <rect width="100%" height="100%" fill="url(#lg)" />
-                    </svg>
-                </div>
 
                 {/* ── Carte formulaire ── */}
                 <div
                     ref={cardRef}
                     className="relative z-10 w-full max-w-md opacity-0 bg-white dark:bg-gray-900 rounded-3xl shadow-2xl dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)] px-8 sm:px-12 py-12"
                 >
+                    {/* Erreur générale (identifiants incorrects, trop de tentatives…) */}
+                    {errors.message && (
+                        <div className="mb-5 flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/15 border border-red-200 dark:border-red-700/50">
+                            <span className="text-red-400 mt-0.5 flex-shrink-0">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                            </span>
+                            <p className="text-sm text-red-600 dark:text-red-400">{errors.message}</p>
+                        </div>
+                    )}
                     <form onSubmit={submit} className="flex flex-col gap-5">
                         {/* Email */}
                         <div className="field-animate opacity-0">
@@ -357,7 +251,7 @@ export default function Login() {
                                     </>
                                 ) : (
                                     <>
-                                        Se connecter <IconArrow />
+                                        Se connecter <IconArrowLogin />
                                     </>
                                 )}
                             </button>
