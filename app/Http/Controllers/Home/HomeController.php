@@ -18,4 +18,9 @@ class HomeController extends Controller
     {
         return Inertia::render('Site/Login');
     }
+
+    public function dashboard()
+    {
+        return Inertia::render('Admin/Sites/Site');
+    }
 }

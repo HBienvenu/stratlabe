@@ -13,7 +13,22 @@ return new class extends Migration
     {
         Schema::create('sites', function (Blueprint $table) {
             $table->id();
+
             $table->string('name');
+            $table->string('localisation')->nullable();
+            $table->string('telephone');
+            $table->string('email')->nullable();
+            $table->string('responsable')->nullable();
+            $table->string('description')->nullable();
+            $table->boolean('active')->default(1);
+
+            $table->unsignedBigInteger('userCreated_id')->nullable();
+            $table->foreign('userCreated_id')->references('id')->on('users')->onDelete('cascade');
+            $table->unsignedBigInteger('userUpdated_id')->nullable();
+            $table->foreign('userUpdated_id')->references('id')->on('users')->onDelete('cascade');
+
+            $table->softDeletes();
+
             $table->timestamps();
         });
     }

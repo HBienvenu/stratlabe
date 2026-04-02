@@ -30,10 +30,13 @@ Route::middleware('guest')->group(function () {
 
 // Les routes necessitant l'authentification
 // ajouter ce middleware a la suite 'check.last.activity'
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'check.last.activity'])->group(function () {
 
     // Verification de l'accès
     Route::get('/verification-acces', [AuthController::class, 'verifAccess'])->name('verif-acces');
+
+    // Les routes auth de navigation
+    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // Deconnexion
 

@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AuthRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Models\LoginHistory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -21,11 +21,12 @@ class AuthController extends Controller
     public function doLogin(AuthRequest $request)
     {
         $email = $request->input('email');
-        $key = Str::lower($email) . '|' . $request->ip();
+        $key = Str::lower($email).'|'.$request->ip();
 
         // Limiter à 5 tentatives toutes les 120 secondes
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
+
             return back()->withErrors(['message' => "Trop de tentatives. Réessayez dans $seconds secondes."]);
         }
 
@@ -65,15 +66,15 @@ class AuthController extends Controller
         }
 
         return Inertia::render('Admin/Auths/VerifAccess', [
-            'user'                   => Auth::user(),
-            'autreSessionExiste'     => autreSessionExiste(),
-            'utilisateurInterne'     => utilisateurInterne(),
+            'user' => Auth::user(),
+            'autreSessionExiste' => autreSessionExiste(),
+            'utilisateurInterne' => utilisateurInterne(),
             'plusieursSitesAssocies' => plusieursSitesAssocies(),
-            'hasSiteId'              => !empty(session('site_id')),
-            'sites'                  => Auth::user()->sites->map(fn($s) => [
-                'id'   => $s->site->id,
-                'name' => $s->site->name,
-            ]),
+            'hasSiteId' => ! empty(session('site_id')),
+            'sites' => Auth::user()->sites->map(fn ($Fs) => [
+                'id' => $s->site?->id ?? null,
+                'name' => $s->site?->name ?? null,
+            ])->filter(fn ($s) => $s['id'] !== null),
         ]);
     }
 
@@ -110,9 +111,10 @@ class AuthController extends Controller
             ->where('email', $email)
             ->first();
 
-        if (!$email || !$record || !Hash::check($token, $record->token) || Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+        if (! $email || ! $record || ! Hash::check($token, $record->token) || Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
             abort(403, 'Token invalide ou expiré.');
         }
+
         return Inertia::render('Admin/Auths/ChangeForgotPassword', ['token' => $token]);
     }
 
