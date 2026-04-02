@@ -16,11 +16,6 @@ class HomeController extends Controller
 
     public function login()
     {
-        // User::create([
-        //     'name' => 'Bienvenu',
-        //     'email' => 'bienvenuhounye05@gmail.com',
-        //     'password' => Hash::make('123456')
-        // ]);
         return Inertia::render('Site/Login');
     }
 }

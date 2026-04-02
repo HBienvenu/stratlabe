@@ -29,7 +29,7 @@ if (!function_exists('utilisateurInterne')) {
 
         $rolesExclus = ['collecteur', 'client']; // Rôles à exclure
 
-        $rolesUtilisateur = $user->roles->map(fn($ru) => $ru->role->name);
+        $rolesUtilisateur = $user->roles->map(fn($ru) => $ru->role->name)->pluck('name');
 
         // Retirer les rôles exclus => garder seulement les rôles internes
         $rolesRestants = $rolesUtilisateur?->diff($rolesExclus);
@@ -46,7 +46,7 @@ if (!function_exists('plusieursSitesAssocies')) {
         $user = Auth::check() ? Auth::user() : null;
         if (!$user) return false;
 
-        $sitesCount = $user->sites->count();
+        $sitesCount = !$user->sites ? 0 : $user->sites->count();
 
         return $sitesCount > 1;
     }

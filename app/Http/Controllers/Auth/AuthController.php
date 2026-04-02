@@ -113,7 +113,7 @@ class AuthController extends Controller
         if (!$email || !$record || !Hash::check($token, $record->token) || Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
             abort(403, 'Token invalide ou expiré.');
         }
-        return view('admin.authentification.change-forgot-password', ['token' => $token]);
+        return Inertia::render('Admin/Auths/ChangeForgotPassword', ['token' => $token]);
     }
 
     // Le traitement de la reinitialisation du mot de passe

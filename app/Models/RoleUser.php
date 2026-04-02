@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RoleUser extends Model
 {
-    protected $table = 'role_users';
+    protected $table = 'role_user';
 
     protected $fillable = [
         'user_id',

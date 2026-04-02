@@ -8,7 +8,7 @@ import IconArrowLogin from "../Components/Ux/IconArrowLogin";
 import IconEye from "../Components/Ux/IconEye";
 
 
-// ─── CHAMP INPUT ──────────────────────────────────────────────────────────────
+// CHAMP INPUT
 function Field({ label, id, icon, error, children, required }) {
     return (
         <div className="flex flex-col gap-1.5">
@@ -72,14 +72,12 @@ export default function Login() {
         return () => ctx.revert();
     }, []);
 
-    const shakeForm = () => {
-        import("animejs").then(({ default: anime }) => {
-            anime({
-                targets: cardRef.current,
-                translateX: [0, -10, 10, -8, 8, -4, 4, 0],
-                duration: 500,
-                easing: "easeInOutSine",
-            });
+    const shakeForm = async () => {
+        const { animate } = await import('animejs');
+        animate(cardRef.current, {
+            translateX: [0, -10, 10, -8, 8, -4, 4, 0],
+            duration: 500,
+            easing: 'easeInOutSine',
         });
     };
 
@@ -89,9 +87,8 @@ export default function Login() {
     };
 
     const handleFocus = (e) => {
-        import("animejs").then(({ default: anime }) => {
-            anime({
-                targets: e.currentTarget.parentElement,
+        import("animejs").then(({ animate }) => {
+            animate(e.currentTarget.parentElement, {
                 scale: [1, 1.01, 1],
                 duration: 300,
                 easing: "easeOutBack",

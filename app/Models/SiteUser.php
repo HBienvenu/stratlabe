@@ -10,7 +10,7 @@ class SiteUser extends Model
 {
     use HasUserStamp;
 
-    protected $table = 'site_users';
+    protected $table = 'site_user';
 
     protected $fillable = [
         'site_id',

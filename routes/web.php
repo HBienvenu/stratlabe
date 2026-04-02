@@ -30,7 +30,7 @@ Route::middleware('guest')->group(function () {
 
 // Les routes necessitant l'authentification
 // ajouter ce middleware a la suite 'check.last.activity'
-Route::middleware('guest')->group(function () {
+Route::middleware('auth')->group(function () {
 
     // Verification de l'accès
     Route::get('/verification-acces', [AuthController::class, 'verifAccess'])->name('verif-acces');
