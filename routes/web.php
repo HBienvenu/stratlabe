@@ -15,12 +15,30 @@ Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 // La page de connexion
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [HomeController::class, 'login'])->name('login');
 
+    // Les routes pour l'authentification
+    Route::get('/login', [HomeController::class, 'login'])->name('login');
     Route::post('/do-login', [AuthController::class, 'doLogin'])->name('doLogin');
+
+    // Mot de passe oublié
+    Route::get('/mot-de-passe-oublie', [AuthController::class, 'forgotPassword'])->name('password.forgot');
+    Route::post('/mot-de-passe-oublie', [AuthController::class, 'sendResetLinkEmail'])->name('send.email.password.forgot');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.renitialise.update');
 });
 
+
+// Les routes necessitant l'authentification
+// ajouter ce middleware a la suite 'check.last.activity'
 Route::middleware('guest')->group(function () {
-    Route::resource('user', UserController::class);
-    Route::resource('site', SiteController::class);
+
+    // Verification de l'accès
+    Route::get('/verification-acces', [AuthController::class, 'verifAccess'])->name('verif-acces');
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // Deconnexion
+
+    Route::middleware('check.active')->group(function () {
+        Route::resource('user', UserController::class);
+        Route::resource('site', SiteController::class);
+    });
 });

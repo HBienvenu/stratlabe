@@ -215,12 +215,12 @@ export default function Login() {
                                     Se souvenir de moi
                                 </span>
                             </label>
-                            <a
-                                href=""
+                            <Link
+                                href={route("password.forgot")}
                                 className="text-xs text-[#78BE20] hover:underline font-medium transition-colors"
                             >
                                 Mot de passe oublié ?
-                            </a>
+                            </Link>
                         </div>
 
                         {/* Bouton submit */}

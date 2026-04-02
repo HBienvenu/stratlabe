@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CheckLastActivity;
+use App\Http\Middleware\CheckUserActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             HandleInertiaRequests::class,
+        ]);
+
+        $middleware->alias([
+            'check.active' => CheckUserActive::class,
+            'check.last.activity' => CheckLastActivity::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
