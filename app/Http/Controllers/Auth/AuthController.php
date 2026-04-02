@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -64,13 +64,23 @@ class AuthController extends Controller
             }
         }
 
-        return Inertia::render('Admin/Auths/VerifAccess', ['user' => Auth::id()]);
+        return Inertia::render('Admin/Auths/VerifAccess', [
+            'user'                   => Auth::user(),
+            'autreSessionExiste'     => autreSessionExiste(),
+            'utilisateurInterne'     => utilisateurInterne(),
+            'plusieursSitesAssocies' => plusieursSitesAssocies(),
+            'hasSiteId'              => !empty(session('site_id')),
+            'sites'                  => Auth::user()->sites->map(fn($s) => [
+                'id'   => $s->site->id,
+                'name' => $s->site->name,
+            ]),
+        ]);
     }
 
     // Afficher le formulaire d'envoi de mail de reinitialisation de mot de passe
     public function forgotPassword()
     {
-        return Inertia::rebder('Admin/Auths/ForgotPassword');
+        return Inertia::render('Admin/Auths/ForgotPassword');
     }
 
     // Envoie de mail de reinitialisation de mot de passe
@@ -105,7 +115,7 @@ class AuthController extends Controller
         }
         return view('admin.authentification.change-forgot-password', ['token' => $token]);
     }
-,nk;k
+
     // Le traitement de la reinitialisation du mot de passe
     public function reset(ForgotPasswordRequest $request)
     {

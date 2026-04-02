@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, useForm, Link } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import SiteLayout from "../Layouts/Site/SiteLayout";

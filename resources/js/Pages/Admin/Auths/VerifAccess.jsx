@@ -215,24 +215,6 @@ function ChoixSite({ sites = [] }) {
     );
 }
 
-// ─────────────────────────────────────────────────────────────
-//  Composant principal (page Inertia)
-// ─────────────────────────────────────────────────────────────
-/**
- * Props transmises par le contrôleur Laravel via Inertia::render() :
- *
- *   return Inertia::render('Auth/InitApp', [
- *       'user'                => $user,
- *       'autreSessionExiste'  => autreSessionExiste(),     // bool
- *       'utilisateurInterne'  => utilisateurInterne(),     // bool
- *       'plusieursSitesAssocies' => plusieursSitesAssocies(), // bool
- *       'hasSiteId'           => !empty(session('site_id')), // bool
- *       'sites'               => Auth::user()->sites->map(fn($s) => [
- *                                    'id'   => $s->site->id,
- *                                    'name' => $s->site->name,
- *                                ]),
- *   ]);
- */
 export default function InitApp({
     user,
     autreSessionExiste,
