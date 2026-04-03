@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Home;
 
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
 class HomeController extends Controller
 {

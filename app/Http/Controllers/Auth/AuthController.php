@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AuthRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Models\LoginHistory;
+use App\Models\User;
+use App\Notifications\Auths\VerificationConnectionMultiple;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +20,7 @@ use Inertia\Inertia;
 
 class AuthController extends Controller
 {
+    // Traitement pour la connection
     public function doLogin(AuthRequest $request)
     {
         $email = $request->input('email');
@@ -141,6 +144,116 @@ class AuthController extends Controller
         return $status === Password::PASSWORD_RESET
             ? redirect()->route('login')->with(['success' => __($status)])
             : back()->withErrors(['email' => [__($status)]]);
+    }
+
+    public function connectionMultiple()
+    {
+        $user = Auth::user();
+
+        if ($user) {
+
+            $token = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+            $verification_token = Str::random(64);
+
+            session()->put('verification_token', $verification_token);
+            $user->update(['code' => $token]);
+
+            $subject = $token.' est votre code de vérification de l\'adresse email pour la connection multiple';
+            $view = 'emails.admins.verificationConnectionMultiple';
+
+            User::where('id', Auth::id())->first()->notify(new VerificationConnectionMultiple($token, $subject, $view));
+
+            return redirect()->route('verification.connection.multiple', ['token' => $verification_token])
+                ->with('status', 'Saisissez le code envoyé à votre adresse email.');
+        }
+
+        return redirect()->route('login');
+    }
+
+    // La vue pour verifier la connexion multiple avec le code recu par mail
+    public function verificationConnectionMultiple($token)
+    {
+        $user = Auth::user();
+
+        if (! $user || session()->get('verification_token') !== $token) {
+            abort(404, 'Token invalide ou expiré.');
+        }
+
+        return view('admin.authentification.verificationConnectionMultiple', ['token' => $token]);
+    }
+
+    // Le traitement de la verification de la connexion multiple
+    public function doVerificationConnectionMultiple(Request $request)
+    {
+        $user = Auth::user();
+
+        $input_token = $request->input('verification_token');
+        $input_code = $request->input('code');
+
+        if (! $user || session()->get('verification_token') !== $input_token) {
+            Auth::logout();
+            $request->session()->invalidate();
+        }
+
+        if (! $request->session()->has('verification_attempts')) {
+            $request->session()->put('verification_attempts', 0);
+        }
+
+        $attempts = $request->session()->get('verification_attempts');
+
+        if ($attempts >= 2) {
+            Auth::logout();
+            $request->session()->invalidate();
+
+            return redirect()->route('login')->with('message', 'Vous avez dépassé le nombre de tentatives autorisées. Veuillez vous reconnecter.');
+        }
+
+        if ($user->code === $input_code) {
+
+            User::where('id', Auth::id())->first()->update(['code' => null]);
+
+            DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->where('id', '<>', session()->getId())
+                ->delete();
+
+            session()->forget('verification_attempts');
+
+            // Récupérer le dernier historique actif
+            $old_history = LoginHistory::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->oldest()
+                ->first();
+
+            if ($old_history) {
+                $old_history->update([
+                    'logged_out_at' => now(),
+                    'status' => 'revoked',
+                ]);
+            }
+
+            // Récupérer l'actuel historique actif
+            $last_history = LoginHistory::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->latest()
+                ->first();
+
+            if ($last_history) {
+                $last_history->update([
+                    'logged_out_at' => null,
+                    'status' => 'active',
+                ]);
+            }
+
+            return to_route('verification.acces');
+        } else {
+            session()->increment('verification_attempts');
+            $chancesRestantes = 3 - session()->get('verification_attempts');
+
+            return redirect()->back()->with([
+                'noVerify' => 'Code erroné. Vous avez encore '.$chancesRestantes.' chances.',
+            ]);
+        }
     }
 
     // Pour la deconnexion

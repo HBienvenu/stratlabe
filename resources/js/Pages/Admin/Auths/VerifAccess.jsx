@@ -286,26 +286,6 @@ function Redirection() {
     );
 }
 
-// ════════════════════════════════════════════════════════
-//  PAGE PRINCIPALE
-// ════════════════════════════════════════════════════════
-/**
- * Chemin : resources/js/Pages/Auth/InitApp.jsx
- *
- * Contrôleur Laravel :
- * ──────────────────────────────────────────────────────
- *  return Inertia::render('Auth/InitApp', [
- *      'user'                   => $user,
- *      'autreSessionExiste'     => autreSessionExiste(),
- *      'utilisateurInterne'     => utilisateurInterne(),
- *      'plusieursSitesAssocies' => plusieursSitesAssocies(),
- *      'hasSiteId'              => !empty(session('site_id')),
- *      'sites'                  => Auth::user()->sites->map(fn($s) => [
- *                                      'id'   => $s->site->id,
- *                                      'name' => $s->site->name,
- *                                  ]),
- *  ]);
- */
 export default function InitApp({
     user,
     autreSessionExiste,
@@ -330,7 +310,7 @@ export default function InitApp({
         if (!user?.active)      return <CompteInactif />;
         if (autreSessionExiste) return <SessionMultiple />;
         if (utilisateurInterne && plusieursSitesAssocies && !hasSiteId)
-                                return <ChoixSite sites={sites} />;
+        return <ChoixSite sites={sites} />;
         return <Redirection />;
     };
 

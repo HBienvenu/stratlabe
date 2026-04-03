@@ -29,19 +29,25 @@ Route::middleware('guest')->group(function () {
 
 
 // Les routes necessitant l'authentification
-// ajouter ce middleware a la suite 'check.last.activity'
 Route::middleware(['auth', 'check.last.activity'])->group(function () {
 
     // Verification de l'accès
     Route::get('/verification-acces', [AuthController::class, 'verifAccess'])->name('verif-acces');
 
     // Les routes auth de navigation
-    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
-
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // Deconnexion
-
     Route::middleware('check.active')->group(function () {
+
+        // Les routes pour la connection multiple
+        Route::post('connexion-multiple', [AuthController::class, 'connectionMultiple'])->name('connection.multiple');
+        Route::get('verification-connexion-multiple/{token}', [AuthController::class, 'verificationConnectionMultiple'])->name('verification.connection.multiple');
+        Route::post('verification-connexion-multiple', [AuthController::class, 'doVerificationConnectionMultiple'])->name('do.verification.connection.multiple');
+
+        Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
+
         Route::resource('user', UserController::class);
         Route::resource('site', SiteController::class);
     });
+
+    // La deconnexion
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // Deconnexion
 });
