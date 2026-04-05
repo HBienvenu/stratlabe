@@ -163,7 +163,7 @@ class AuthController extends Controller
 
             User::where('id', Auth::id())->first()->notify(new VerificationConnectionMultiple($token, $subject, $view));
 
-            return redirect()->route('verification.connection.multiple', ['token' => $verification_token])
+            return Inertia::render('verification.connection.multiple', ['token' => $verification_token])
                 ->with('status', 'Saisissez le code envoyé à votre adresse email.');
         }
 
