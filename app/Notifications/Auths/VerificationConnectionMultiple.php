@@ -9,7 +9,7 @@ use Illuminate\Notifications\Notification;
 
 class VerificationConnectionMultiple extends Notification
 {
-    use Queueable, ShouldQueue;
+    use Queueable;
 
     protected $token, $subject, $view;
 
@@ -39,9 +39,12 @@ class VerificationConnectionMultiple extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+            ->subject($this->subject)
+            ->view($this->view, [
+                'code' => $this->token,
+                'user' => $notifiable,
+                'imagePath' => public_path('images/logo.png'),
+            ]);
     }
 
     /**

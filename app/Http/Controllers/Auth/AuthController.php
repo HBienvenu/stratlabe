@@ -148,7 +148,7 @@ class AuthController extends Controller
 
     public function connectionMultiple()
     {
-        $user = Auth::user();
+        $user = User::find(Auth::id());
 
         if ($user) {
 
@@ -159,11 +159,11 @@ class AuthController extends Controller
             $user->update(['code' => $token]);
 
             $subject = $token.' est votre code de vérification de l\'adresse email pour la connection multiple';
-            $view = 'emails.admins.verificationConnectionMultiple';
+            $view = 'emails.admin.auths.verificationConnectionMultiple';
 
             User::where('id', Auth::id())->first()->notify(new VerificationConnectionMultiple($token, $subject, $view));
 
-            return Inertia::render('verification.connection.multiple', ['token' => $verification_token])
+            return redirect()->route('verification.connection.multiple', ['token' => $verification_token])
                 ->with('status', 'Saisissez le code envoyé à votre adresse email.');
         }
 
@@ -179,7 +179,7 @@ class AuthController extends Controller
             abort(404, 'Token invalide ou expiré.');
         }
 
-        return view('admin.authentification.verificationConnectionMultiple', ['token' => $token]);
+        return Inertia::render('Admin/Auths/VerificationConnectionMultiple', ['token' => $token]);
     }
 
     // Le traitement de la verification de la connexion multiple
@@ -205,7 +205,7 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
 
-            return redirect()->route('login')->with('message', 'Vous avez dépassé le nombre de tentatives autorisées. Veuillez vous reconnecter.');
+            return redirect()->route('login')->withErrors('message', 'Vous avez dépassé le nombre de tentatives autorisées. Veuillez vous reconnecter.');
         }
 
         if ($user->code === $input_code) {
@@ -245,7 +245,7 @@ class AuthController extends Controller
                 ]);
             }
 
-            return to_route('verification.acces');
+            return to_route('verif-acces');
         } else {
             session()->increment('verification_attempts');
             $chancesRestantes = 3 - session()->get('verification_attempts');

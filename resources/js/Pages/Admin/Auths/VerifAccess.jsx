@@ -62,7 +62,7 @@ function Card({ iconBg, icon, badge, badgeColor, title, children, cardRef }) {
     return (
         <div
             ref={cardRef}
-            className="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-sm text-center"
+            className="block bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-sm text-center"
             style={{
                 boxShadow: "0 20px 60px rgba(0,0,0,.09), 0 4px 16px rgba(0,0,0,.05)",
                 animation: "fadeUp .45s cubic-bezier(.22,1,.36,1) both",
@@ -72,14 +72,6 @@ function Card({ iconBg, icon, badge, badgeColor, title, children, cardRef }) {
             <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 ${iconBgStyles[iconBg]}`}>
                 {icon}
             </div>
-
-            {/* Logo */}
-            <img
-                src="/images/logo/site_logo.png"
-                alt="AppSchool"
-                className="w-32 mx-auto mb-4"
-                onError={(e) => { e.target.style.display = "none"; }}
-            />
 
             {/* Badge */}
             <span className={`inline-block text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-3 ${badgeStyles[badgeColor]}`}>

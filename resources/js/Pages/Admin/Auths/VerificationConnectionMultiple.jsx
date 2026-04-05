@@ -18,7 +18,7 @@ export default function VerificationConnectionMultiple({ token, status, noVerify
             <div className="bg-white shadow-2xl rounded-2xl w-[400px] p-8 text-center">
 
                 <img
-                    src="/images/logo/site_logo.png"
+                    src="/images/logo.png"
                     alt="Bienvenue sur l'application AppSchool"
                     className="w-40 mx-auto mb-6"
                 />
