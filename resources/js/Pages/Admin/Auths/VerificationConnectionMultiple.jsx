@@ -1,7 +1,6 @@
-// resources/js/Pages/Auth/VerificationConnectionMultiple.jsx
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 
-export default function VerificationConnectionMultiple({ token, status, noVerify }) {
+export default function VerificationConnectionMultiple({ token, status }) {
 
     const { data, setData, post, processing, errors } = useForm({
         code: '',
@@ -31,16 +30,17 @@ export default function VerificationConnectionMultiple({ token, status, noVerify
                     Veuillez saisir le code que vous avez reçu par email
                 </p>
 
-                {/* Messages session */}
-                {(status || noVerify) && (
-                    <h4 className={`text-center mb-4 ${status ? 'text-blue-600' : 'text-red-600'}`}>
-                        {status ?? noVerify}
-                    </h4>
+                {/* Message de statut (succès) */}
+                {status && (
+                    <h4 className="text-center mb-4 text-blue-600">{status}</h4>
+                )}
+
+                {/* Erreur code erroné — vient de errors.noVerify */}
+                {errors.noVerify && (
+                    <h4 className="text-center mb-4 text-red-600">{errors.noVerify}</h4>
                 )}
 
                 <form onSubmit={submit}>
-
-                    {/* Input code */}
                     <div className="mb-4">
                         <input
                             type="text"
@@ -56,7 +56,6 @@ export default function VerificationConnectionMultiple({ token, status, noVerify
                         )}
                     </div>
 
-                    {/* Bouton */}
                     <div className="mt-3">
                         <button
                             type="submit"
@@ -66,7 +65,6 @@ export default function VerificationConnectionMultiple({ token, status, noVerify
                             {processing ? 'Vérification...' : 'Vérifier'}
                         </button>
                     </div>
-
                 </form>
             </div>
         </div>

@@ -301,7 +301,7 @@ export default function InitApp({
     const renderContent = () => {
         if (!user?.active)      return <CompteInactif />;
         if (autreSessionExiste) return <SessionMultiple />;
-        if (utilisateurInterne && plusieursSitesAssocies && !hasSiteId)
+        if (utilisateurInterne && plusieursSitesAssocies)
         return <ChoixSite sites={sites} />;
         return <Redirection />;
     };

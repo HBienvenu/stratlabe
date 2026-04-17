@@ -185,7 +185,7 @@ class AuthController extends Controller
     // Le traitement de la verification de la connexion multiple
     public function doVerificationConnectionMultiple(Request $request)
     {
-        $user = Auth::user();
+        $user = User::find(Auth::id());
 
         $input_token = $request->input('verification_token');
         $input_code = $request->input('code');
@@ -250,7 +250,7 @@ class AuthController extends Controller
             session()->increment('verification_attempts');
             $chancesRestantes = 3 - session()->get('verification_attempts');
 
-            return redirect()->back()->with([
+            return redirect()->back()->withErrors([
                 'noVerify' => 'Code erroné. Vous avez encore '.$chancesRestantes.' chances.',
             ]);
         }
