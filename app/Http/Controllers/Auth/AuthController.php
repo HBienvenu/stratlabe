@@ -186,13 +186,13 @@ class AuthController extends Controller
     public function doVerificationConnectionMultiple(Request $request)
     {
         $user = User::find(Auth::id());
-
         $input_token = $request->input('verification_token');
         $input_code = $request->input('code');
 
         if (! $user || session()->get('verification_token') !== $input_token) {
             Auth::logout();
             $request->session()->invalidate();
+            return redirect()->route('login');
         }
 
         if (! $request->session()->has('verification_attempts')) {
@@ -205,7 +205,8 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
 
-            return redirect()->route('login')->withErrors('message', 'Vous avez dépassé le nombre de tentatives autorisées. Veuillez vous reconnecter.');
+            return redirect()->route('login')
+                ->withErrors(['message' => 'Vous avez dépassé le nombre de tentatives autorisées.']);
         }
 
         if ($user->code === $input_code) {
@@ -219,39 +220,33 @@ class AuthController extends Controller
 
             session()->forget('verification_attempts');
 
-            // Récupérer le dernier historique actif
             $old_history = LoginHistory::where('user_id', $user->id)
                 ->where('status', 'active')
                 ->oldest()
                 ->first();
 
             if ($old_history) {
-                $old_history->update([
-                    'logged_out_at' => now(),
-                    'status' => 'revoked',
-                ]);
+                $old_history->update(['logged_out_at' => now(), 'status' => 'revoked']);
             }
 
-            // Récupérer l'actuel historique actif
             $last_history = LoginHistory::where('user_id', $user->id)
                 ->where('status', 'active')
                 ->latest()
                 ->first();
 
             if ($last_history) {
-                $last_history->update([
-                    'logged_out_at' => null,
-                    'status' => 'active',
-                ]);
+                $last_history->update(['logged_out_at' => null, 'status' => 'active']);
             }
 
             return to_route('verif-acces');
+
         } else {
             session()->increment('verification_attempts');
             $chancesRestantes = 3 - session()->get('verification_attempts');
 
+            // ✅ withErrors avec tableau associatif — accessible via errors.noVerify dans Inertia
             return redirect()->back()->withErrors([
-                'noVerify' => 'Code erroné. Vous avez encore '.$chancesRestantes.' chances.',
+                'noVerify' => 'Code erroné. Vous avez encore ' . $chancesRestantes . ' chances.',
             ]);
         }
     }
